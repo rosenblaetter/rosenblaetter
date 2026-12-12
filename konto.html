@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092d24">
+  <meta name="description" content="Kundenkonto bei ROSEN & BLÄTTER">
+  <title>Mein Konto | ROSEN & BLÄTTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+  <div class="topline">ROSEN & BLÄTTER · ROSEN · BLUMEN · GESCHENKE</div>
+  <header class="site-header">
+    <a class="brand" href="index.html#top">
+      <span class="brand-mark">✿</span><span class="brand-name">ROSEN & BLÄTTER</span>
+      <span class="brand-sub">ROSEN · BLUMEN · GESCHENKE</span>
+    </a>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html#top" data-de="Startseite" data-tr="Ana Sayfa" data-ru="Главная">Startseite</a>
+      <a href="index.html#sortiment" data-de="Unser Sortiment" data-tr="Ürünlerimiz" data-ru="Наш ассортимент">Unser Sortiment</a>
+      <a href="index.html#anlaesse" data-de="Für jeden Anlass" data-tr="Her Duruma Uygun" data-ru="Для любого случая">Für jeden Anlass</a>
+      <a href="hochzeiten.html" data-de="Hochzeiten" data-tr="Düğünler" data-ru="Свадьбы">Hochzeiten</a>
+      <a href="konto.html" data-de="Mein Konto" data-tr="Hesabım" data-ru="Мой аккаунт" aria-current="page">Mein Konto</a>
+      <a class="nav-contact" href="index.html#kontakt" data-de="Kontakt" data-tr="İletişim" data-ru="Контакты">Kontakt</a>
+      <a href="warenkorb.html" class="nav-cart" aria-label="Warenkorb öffnen"><span class="cart-icon">🛒</span></a>
+      <select class="language-toggle" id="languageToggle" aria-label="Sprache auswählen">
+        <option value="de">🇩🇪 Deutsch</option><option value="tr">🇹🇷 Türkçe</option><option value="ru">🇷🇺 Русский</option>
+      </select>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
+  </header>
+
+  <main>
+    <section class="section account-section">
+      <div class="section-heading">
+        <div><div class="section-kicker">ROSEN & BLÄTTER</div><h2 class="checkout-title" data-de="Mein Konto" data-tr="Hesabım" data-ru="Мой аккаунт">Mein Konto</h2>
+        <p data-de="Ein Kundenkonto ist freiwillig. Sie können weiterhin auch ohne Registrierung bestellen." data-tr="Müşteri hesabı isteğe bağlıdır. Kayıt olmadan da sipariş verebilirsiniz." data-ru="Создание аккаунта необязательно. Вы можете оформлять заказы и без регистрации.">Ein Kundenkonto ist freiwillig. Sie können weiterhin auch ohne Registrierung bestellen.</p></div>
+      </div>
+      <div id="kontoMeldung" class="account-message" role="status" aria-live="polite"></div>
+
+      <section id="kontoAuth" class="account-grid">
+        <form id="loginForm" class="checkout-form">
+          <h3 data-de="Anmelden" data-tr="Giriş yap" data-ru="Войти">Anmelden</h3>
+          <div class="checkout-field"><label for="loginEmail">E-Mail-Adresse</label><input id="loginEmail" type="email" autocomplete="email" required></div>
+          <div class="checkout-field"><label for="loginPasswort" data-de="Passwort" data-tr="Şifre" data-ru="Пароль">Passwort</label><input id="loginPasswort" type="password" autocomplete="current-password" required></div>
+          <button class="checkout-submit" type="submit" data-de="Anmelden" data-tr="Giriş yap" data-ru="Войти">Anmelden</button>
+        </form>
+
+        <form id="registerForm" class="checkout-form">
+          <h3 data-de="Konto erstellen" data-tr="Hesap oluştur" data-ru="Создать аккаунт">Konto erstellen</h3>
+          <div class="checkout-field"><label for="regName" data-de="Vor- und Nachname" data-tr="Ad ve soyad" data-ru="Имя и фамилия">Vor- und Nachname</label><input id="regName" autocomplete="name" required minlength="3"></div>
+          <div class="checkout-field"><label for="regEmail">E-Mail-Adresse</label><input id="regEmail" type="email" autocomplete="email" required></div>
+          <div class="checkout-field"><label for="regTelefon" data-de="Telefonnummer" data-tr="Telefon" data-ru="Телефон">Telefonnummer</label><input id="regTelefon" type="tel" autocomplete="tel" required></div>
+          <div class="checkout-field"><label for="regPasswort" data-de="Passwort (mindestens 8 Zeichen)" data-tr="Şifre (en az 8 karakter)" data-ru="Пароль (не менее 8 символов)">Passwort (mindestens 8 Zeichen)</label><input id="regPasswort" type="password" autocomplete="new-password" minlength="8" required></div>
+          <button class="checkout-submit" type="submit" data-de="Kostenlos registrieren" data-tr="Ücretsiz kayıt ol" data-ru="Зарегистрироваться бесплатно">Kostenlos registrieren</button>
+        </form>
+      </section>
+
+      <section id="kontoBereich" hidden>
+        <div class="account-toolbar"><h3 id="kontoBegruessung">Mein Konto</h3><button type="button" class="account-logout" id="logoutButton" data-de="Abmelden" data-tr="Çıkış yap" data-ru="Выйти">Abmelden</button></div>
+        <div class="account-grid">
+          <form id="profilForm" class="checkout-form">
+            <h3 data-de="Meine Daten" data-tr="Bilgilerim" data-ru="Мои данные">Meine Daten</h3>
+            <div class="checkout-field"><label for="profilName">Vor- und Nachname</label><input id="profilName" autocomplete="name" required></div>
+            <div class="checkout-field"><label for="profilTelefon">Telefonnummer</label><input id="profilTelefon" type="tel" autocomplete="tel"></div>
+            <div class="checkout-field"><label for="profilStrasse">Straße und Hausnummer</label><input id="profilStrasse" autocomplete="street-address"></div>
+            <div class="checkout-row">
+              <div class="checkout-field"><label for="profilPlz">Postleitzahl</label><input id="profilPlz" autocomplete="postal-code" maxlength="5"></div>
+              <div class="checkout-field"><label for="profilStadt">Ort</label><input id="profilStadt" autocomplete="address-level2"></div>
+            </div>
+            <div class="checkout-field"><label for="profilEmail">Aktuelle E-Mail-Adresse</label><input id="profilEmail" type="email" disabled></div>
+            <button class="checkout-submit" type="submit" data-de="Daten speichern" data-tr="Bilgileri kaydet" data-ru="Сохранить данные">Daten speichern</button>
+          </form>
+          <form id="emailForm" class="checkout-form">
+            <h3 data-de="E-Mail-Adresse ändern" data-tr="E-posta adresini değiştir" data-ru="Изменить адрес эл. почты">E-Mail-Adresse ändern</h3>
+            <p data-de="Die neue Adresse wird erst nach Bestätigung per E-Mail übernommen." data-tr="Yeni adres ancak e-posta onayından sonra etkinleştirilir." data-ru="Новый адрес будет изменён только после подтверждения по электронной почте.">Die neue Adresse wird erst nach Bestätigung per E-Mail übernommen.</p>
+            <div class="checkout-field"><label for="neueEmail">Neue E-Mail-Adresse</label><input id="neueEmail" type="email" required></div>
+            <button class="checkout-submit" type="submit" data-de="Bestätigungslink anfordern" data-tr="Onay bağlantısı iste" data-ru="Запросить ссылку подтверждения">Bestätigungslink anfordern</button>
+            <p class="account-hint">Der Bestätigungslink wird an die neue E-Mail-Adresse gesendet.</p>
+          </form>
+        </div>
+        <section class="checkout-form account-orders">
+          <h3 data-de="Meine Bestellungen" data-tr="Siparişlerim" data-ru="Мои заказы">Meine Bestellungen</h3>
+          <div id="meineBestellungen"><p>Bestellungen werden geladen …</p></div>
+        </section>
+      </section>
+    </section>
+  </main>
+  <footer class="footer"><a class="footer-brand" href="index.html#top">ROSEN & BLÄTTER <span>✿</span></a><p>ROSEN · BLUMEN · GESCHENKE</p><div class="footer-bottom"><span>© <span id="year"></span> ROSEN & BLÄTTER. Alle Rechte vorbehalten.</span><span>Mit Liebe gestaltet.</span></div></footer>
+  <button class="back-to-top" id="backToTop" aria-label="Nach oben">↑</button>
+  <script src="script.js"></script>
+  <script src="konto.js"></script>
+</body>
+</html>
