@@ -52,7 +52,7 @@ const translations = {
         ".contact-item:nth-child(1) h3": "Unsere Adresse",
         ".contact-item:nth-child(1) p": "ROSEN & BLÄTTER<br>Musterstr. 1<br>47169 München",
         ".contact-item:nth-child(2) h3": "Öffnungszeiten",
-        ".contact-item:nth-child(2) p": "Unsere aktuellen Öffnungszeiten<br>erfahren Sie direkt im Geschäft.",
+        ".contact-item:nth-child(2) p": "Montag – Freitag: 09:00 – 18:00 Uhr<br>Samstag: 09:00 – 16:00 Uhr<br>Sonntag: 09:00 – 13:00 Uhr",
         ".map-button": "Route zu uns planen <span>↗</span>",
 
         ".footer > p:nth-of-type(1)": "ROSEN · BLUMEN · GESCHENKE",
