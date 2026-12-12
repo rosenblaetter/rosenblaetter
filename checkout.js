@@ -278,12 +278,19 @@ document.addEventListener("DOMContentLoaded", async () => {
                     positionen: positionen
                 };
 
+                // Ein Kundenkonto ist freiwillig: Ohne Token bleibt der Gast-Checkout unverändert.
+                const kundenToken = localStorage.getItem("bw_kunden_token");
+                const bestellHeaders = {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                };
+                if (kundenToken) {
+                    bestellHeaders.Authorization = "Bearer " + kundenToken;
+                }
+
                 const antwort = await fetch(`${API_URL}/bestellungen`, {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Accept": "application/json"
-                    },
+                    headers: bestellHeaders,
                     body: JSON.stringify(bestellung)
                 });
 
