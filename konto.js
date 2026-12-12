@@ -110,6 +110,19 @@ document.addEventListener("DOMContentLoaded", () => {
     meldung("Sie wurden abgemeldet.");
   });
 
+  const emailToken = new URLSearchParams(window.location.search).get("email_token");
+  if (emailToken) {
+    api("/kunden/email-aenderung/bestaetigen", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: emailToken })
+    }).then(() => {
+      meldung("Ihre neue E-Mail-Adresse wurde bestätigt. Bitte melden Sie sich erneut an.");
+      localStorage.removeItem(TOKEN_KEY);
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }).catch(error => meldung(error.message, true));
+  }
+
   if (token()) {
     ladeKonto().catch(error => {
       localStorage.removeItem(TOKEN_KEY);
