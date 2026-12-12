@@ -159,6 +159,17 @@
             line-height: 1.6;
         }
 
+        .bestellnummer-row {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .bestellnummer-row .detail-value {
+            text-align: left;
+        }
+
         @media (max-width: 480px) {
             .thankyou-card {
                 padding: 36px 22px;
@@ -201,7 +212,7 @@
 
         <section class="order-details" id="bestellDetails">
 
-            <div class="detail-row">
+            <div class="detail-row bestellnummer-row">
                 <span class="detail-label">Testbestellnummer</span>
                 <span class="detail-value" id="bestellnummer">–</span>
             </div>
