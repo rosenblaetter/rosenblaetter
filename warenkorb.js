@@ -3,16 +3,32 @@
 // BLUMENWELT – WARENKORB
 // ========================================
 
-const WARENKORB_KEY = "blumenwelt_warenkorb";
+
+// Warenkorb je Kundenkonto trennen; Gäste erhalten einen eigenen Warenkorb.
+function blumenweltWarenkorbSpeicherKey() {
+    const token = localStorage.getItem("bw_kunden_token");
+    if (!token) return "blumenwelt_warenkorb_gast";
+    try {
+        const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        if (payload && payload.sub !== undefined && payload.sub !== null) {
+            return "blumenwelt_warenkorb_kunde_" + String(payload.sub);
+        }
+    } catch (error) {
+        // Ungültige/alte Tokens bekommen einen eigenen Speicher statt den Gastkorb zu teilen.
+    }
+    return "blumenwelt_warenkorb_token_" + encodeURIComponent(token);
+}
+
 
 // Warenkorb aus localStorage laden
 function holeWarenkorb() {
-    return JSON.parse(localStorage.getItem(WARENKORB_KEY)) || [];
+    return JSON.parse(localStorage.getItem(blumenweltWarenkorbSpeicherKey())) || [];
 }
 
 // Warenkorb speichern
 function speichereWarenkorb(warenkorb) {
-    localStorage.setItem(WARENKORB_KEY, JSON.stringify(warenkorb));
+    localStorage.setItem(blumenweltWarenkorbSpeicherKey(), JSON.stringify(warenkorb));
+    window.dispatchEvent(new CustomEvent("blumenwelt-warenkorb-geaendert"));
     aktualisiereWarenkorbAnzeige();
 }
 
@@ -308,6 +324,12 @@ document.addEventListener("DOMContentLoaded", () => {
     aktualisiereWarenkorbAnzeige();
 });
 
-window.addEventListener("storage", aktualisiereWarenkorbAnzeige);
+window.addEventListener("storage", (event) => {
+    if (!event.key || event.key.startsWith("blumenwelt_warenkorb_")) aktualisiereWarenkorbAnzeige();
+});
+window.addEventListener("bw-kunden-auth-changed", () => {
+    aktualisiereWarenkorbAnzeige();
+    zeigeWarenkorb();
+});
 
 
