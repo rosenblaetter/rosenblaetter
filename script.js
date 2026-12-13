@@ -353,6 +353,36 @@ if (yearElement) {
     wrapper.id = "navAccount";
     accountLink.replaceWith(wrapper);
 
+    // Auf kleinen Bildschirmen Warenkorb und Kundenkonto als vertikale Gruppe anzeigen.
+    const mobileCart = document.querySelector(".site-header .nav-cart-mobile");
+    const header = document.querySelector(".site-header");
+    const menuButton = document.getElementById("menuToggle");
+    let mobileActions = null;
+
+    function placeAccountNavigation() {
+        if (!mobileCart || !header || !menuButton) return;
+
+        if (window.matchMedia("(max-width: 850px)").matches) {
+            if (!mobileActions) {
+                mobileActions = document.createElement("div");
+                mobileActions.className = "mobile-header-actions";
+                mobileActions.id = "mobileHeaderActions";
+            }
+            if (mobileCart.parentElement !== mobileActions) mobileActions.append(mobileCart);
+            if (wrapper.parentElement !== mobileActions) mobileActions.append(wrapper);
+            if (mobileActions.parentElement !== header) header.insertBefore(mobileActions, menuButton);
+        } else {
+            if (mobileActions && mobileActions.parentElement) {
+                header.insertBefore(mobileCart, menuButton);
+                nav.insertBefore(wrapper, nav.querySelector(".nav-cart, .language-toggle"));
+                mobileActions.remove();
+            }
+        }
+    }
+
+    placeAccountNavigation();
+    window.addEventListener("resize", placeAccountNavigation);
+
     let menuOpen = false;
     function closeMenu() {
         menuOpen = false;
