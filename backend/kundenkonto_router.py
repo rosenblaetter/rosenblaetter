@@ -40,7 +40,7 @@ EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 class RegistrierungDaten(BaseModel):
     vorname: str = Field(min_length=1, max_length=100)
     nachname: str = Field(min_length=1, max_length=100)
-    email: str = Field(min_length=5, max_length=320)
+    email: str = Field(min_length=5, max_length=200)
     passwort: str = Field(min_length=8, max_length=128)
     telefon: str | None = Field(default=None, max_length=40)
 
@@ -60,7 +60,7 @@ class ProfilDaten(BaseModel):
 
 
 class EmailAenderungDaten(BaseModel):
-    neue_email: str = Field(min_length=5, max_length=320)
+    neue_email: str = Field(min_length=5, max_length=200)
 
 
 class EmailBestaetigungDaten(BaseModel):
