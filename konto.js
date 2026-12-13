@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
           list.append(li);
         });body.append(list);
       } else {
-        const note=document.createElement("p");note.className="account-order-no-lines";note.textContent=order.bestellnummer?"":"";
+        const note=document.createElement("p");note.className="account-order-no-lines";note.textContent="Einzelpositionen sind für diese Bestellung derzeit nicht verfügbar.";
         body.append(note);
       }
       const total=document.createElement("div");total.className="account-order-total";
