@@ -6,7 +6,7 @@ Dieser Vertrag gehört zum Branch `feature/kundenkonto-entwurf`. Er beschreibt d
 
 - Kundenkonten sind freiwillig. `POST /bestellungen` muss weiterhin ohne Authorization-Header funktionieren.
 - Admin-Authentifizierung bleibt unverändert: bestehender `/login`-Endpunkt, Admin-Token und `bw_admin_token` dürfen nicht für Kunden verwendet werden.
-- Kunden erhalten ein separates JWT mit eigenem Token-Claim/Secret-Kontext und eigener Browser-Speicherung `bw_kunden_token`.
+- Kunden erhalten ein separates JWT mit dem Claim `typ="kunde"` und dem vorhandenen `SECRET_KEY` (HS256). Admin-Tokens werden wegen des unterschiedlichen Claims nicht als Kunden-Tokens akzeptiert. Im Browser wird ausschließlich `bw_kunden_token` verwendet.
 - Die Kunden-ID wird ausschließlich aus dem geprüften Kunden-Token gelesen, niemals aus einem vom Browser gesendeten `kunde_id`.
 - Passwörter werden ausschließlich mit bcrypt (oder Argon2) gehasht gespeichert.
 - Bestehende Bestellungen bleiben Gastbestellungen; `kunde_id` ist nullable. Keine vorhandene Bestellung wird nachträglich einem Kunden zugeordnet.
@@ -49,7 +49,7 @@ Dieser Vertrag gehört zum Branch `feature/kundenkonto-entwurf`. Er beschreibt d
     {
       "bestellnummer": "BW-...",
       "erstellt_am": "2026-12-13T10:00:00",
-      "status": "offen",
+      "bestellstatus": "neu",
       "zahlungsstatus": "paypal_offen",
       "gesamtbetrag": "23.98"
     }
@@ -87,7 +87,7 @@ Die Authorization-Änderung betrifft nur das Anlegen der Bestellung. Die bestehe
 4. Nullable Spalte `bestellungen.kunde_id`, Index und Fremdschlüssel ergänzen.
 5. Keine bestehenden Datensätze löschen oder ändern.
 
-`Base.metadata.create_all()` allein ergänzt keine Spalten in einer bereits existierenden Tabelle. Deshalb ist für `kunde_id` eine explizite, vorher geprüfte Migration erforderlich. Vor der Migration muss geklärt sein, dass das Backend tatsächlich MariaDB verwendet.
+`Base.metadata.create_all()` allein ergänzt keine Spalten in einer bereits existierenden Tabelle. Deshalb liegt im Backend-Ordner `migration_kundenkonto.py` ein additiver Trockenlauf mit gesonderter `--apply --backup-confirmed`-Freigabe. Er legt die Kundentabelle an und ergänzt `kunde_id`, Index und Fremdschlüssel; bestehende Bestellungen bleiben mit `kunde_id=NULL` Gastbestellungen. Die Migration wurde nicht ausgeführt.
 
 ## Abnahmetests
 
