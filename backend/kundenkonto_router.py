@@ -1,0 +1,279 @@
+"""
+Customer account router for ROSEN & BLÄTTER.
+
+Integration draft only. See backend/KUNDENKONTO_INTEGRATION.md before enabling.
+This module does not alter admin authentication or PayPal routes.
+"""
+from datetime import datetime, timedelta, timezone
+import hashlib
+import html
+import os
+import re
+import secrets
+
+import bcrypt
+import requests
+from dotenv import load_dotenv
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from jose import JWTError, jwt
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from database import get_db
+from models import Bestellung, Kunde
+
+load_dotenv()
+
+router = APIRouter(prefix="/kunden", tags=["Kundenkonto"])
+kunden_oauth2 = OAuth2PasswordBearer(tokenUrl="/kunden/login", auto_error=False)
+
+JWT_SECRET = os.getenv("SECRET_KEY")
+JWT_ALGORITHM = os.getenv("ALGORITHM", "HS256")
+TOKEN_MINUTES = int(os.getenv("KUNDEN_TOKEN_MINUTES", "720"))
+EMAIL_TOKEN_MINUTES = int(os.getenv("KUNDEN_EMAIL_TOKEN_MINUTES", "30"))
+EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+
+
+class RegistrierungDaten(BaseModel):
+    vorname: str = Field(min_length=1, max_length=100)
+    nachname: str = Field(min_length=1, max_length=100)
+    email: str = Field(min_length=5, max_length=320)
+    passwort: str = Field(min_length=8, max_length=128)
+    telefon: str | None = Field(default=None, max_length=40)
+
+
+class LoginDaten(BaseModel):
+    email: str = Field(min_length=5, max_length=320)
+    passwort: str = Field(min_length=1, max_length=128)
+
+
+class ProfilDaten(BaseModel):
+    vorname: str | None = Field(default=None, min_length=1, max_length=100)
+    nachname: str | None = Field(default=None, min_length=1, max_length=100)
+    telefon: str | None = Field(default=None, max_length=40)
+    strasse: str | None = Field(default=None, max_length=200)
+    plz: str | None = Field(default=None, max_length=12)
+    stadt: str | None = Field(default=None, max_length=120)
+
+
+class EmailAenderungDaten(BaseModel):
+    neue_email: str = Field(min_length=5, max_length=320)
+
+
+class EmailBestaetigungDaten(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+
+
+def _email_normalisieren(email: str) -> str:
+    wert = email.strip().lower()
+    if not EMAIL_PATTERN.match(wert):
+        raise HTTPException(status_code=422, detail="Bitte eine gültige E-Mail-Adresse eingeben.")
+    return wert
+
+
+def _kunde_ausgeben(kunde: Kunde) -> dict:
+    return {
+        "id": kunde.id,
+        "vorname": kunde.vorname,
+        "nachname": kunde.nachname,
+        "kundenname": f"{kunde.vorname} {kunde.nachname}".strip(),
+        "email": kunde.email,
+        "telefon": kunde.telefon,
+        "strasse": kunde.strasse,
+        "plz": kunde.plz,
+        "stadt": kunde.stadt,
+    }
+
+
+def _token_erstellen(kunde: Kunde) -> str:
+    if not JWT_SECRET:
+        raise HTTPException(status_code=500, detail="Kundenanmeldung ist serverseitig nicht konfiguriert.")
+    jetzt = datetime.now(timezone.utc)
+    payload = {
+        "sub": str(kunde.id),
+        "typ": "kunde",
+        "iat": jetzt,
+        "exp": jetzt + timedelta(minutes=TOKEN_MINUTES),
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+def aktueller_kunde(
+    token: str | None = Depends(kunden_oauth2),
+    db: Session = Depends(get_db),
+) -> Kunde:
+    if not token or not JWT_SECRET:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Bitte anmelden.")
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("typ") != "kunde":
+            raise HTTPException(status_code=401, detail="Ungültige Kundenanmeldung.")
+        kunde_id = int(payload.get("sub", ""))
+    except (JWTError, ValueError, TypeError):
+        raise HTTPException(status_code=401, detail="Kundenanmeldung ist abgelaufen oder ungültig.")
+    kunde = db.get(Kunde, kunde_id)
+    if not kunde or not kunde.aktiv:
+        raise HTTPException(status_code=401, detail="Kundenkonto ist nicht verfügbar.")
+    return kunde
+
+
+def _brevo_email_senden(empfaenger: str, betreff: str, html_inhalt: str) -> None:
+    api_key = os.getenv("BREVO_API_KEY")
+    sender_email = os.getenv("BREVO_SENDER_EMAIL")
+    sender_name = os.getenv("BREVO_SENDER_NAME", "ROSEN & BLÄTTER")
+    if not api_key or not sender_email:
+        raise RuntimeError("Brevo-Absender oder API-Schlüssel ist nicht konfiguriert.")
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={"accept": "application/json", "api-key": api_key, "content-type": "application/json"},
+        json={
+            "sender": {"name": sender_name, "email": sender_email},
+            "to": [{"email": empfaenger}],
+            "subject": betreff,
+            "htmlContent": html_inhalt,
+        },
+        timeout=20,
+    )
+    if not response.ok:
+        raise RuntimeError(f"Brevo konnte die E-Mail nicht senden (HTTP {response.status_code}).")
+
+
+@router.post("/registrieren", status_code=status.HTTP_201_CREATED)
+def kunde_registrieren(daten: RegistrierungDaten, db: Session = Depends(get_db)):
+    email = _email_normalisieren(daten.email)
+    vorhanden = db.query(Kunde).filter(Kunde.email == email).first()
+    if vorhanden:
+        raise HTTPException(status_code=409, detail="Mit dieser E-Mail-Adresse besteht bereits ein Konto.")
+
+    kunde = Kunde(
+        vorname=daten.vorname.strip(),
+        nachname=daten.nachname.strip(),
+        email=email,
+        passwort_hash=bcrypt.hashpw(daten.passwort.encode("utf-8"), bcrypt.gensalt()).decode("utf-8"),
+        telefon=(daten.telefon or "").strip() or None,
+        aktiv=True,
+    )
+    db.add(kunde)
+    db.commit()
+    db.refresh(kunde)
+    return {"nachricht": "Registrierung erfolgreich. Sie können sich jetzt anmelden.", "kunde": _kunde_ausgeben(kunde)}
+
+
+@router.post("/login")
+def kunde_anmelden(daten: LoginDaten, db: Session = Depends(get_db)):
+    email = _email_normalisieren(daten.email)
+    kunde = db.query(Kunde).filter(Kunde.email == email).first()
+    # Gleiche Meldung bei unbekannter E-Mail und falschem Passwort.
+    if not kunde or not kunde.aktiv:
+        raise HTTPException(status_code=401, detail="E-Mail-Adresse oder Passwort ist falsch.")
+    try:
+        korrekt = bcrypt.checkpw(daten.passwort.encode("utf-8"), kunde.passwort_hash.encode("utf-8"))
+    except (ValueError, AttributeError):
+        korrekt = False
+    if not korrekt:
+        raise HTTPException(status_code=401, detail="E-Mail-Adresse oder Passwort ist falsch.")
+    return {"access_token": _token_erstellen(kunde), "token_type": "bearer", "kunde": _kunde_ausgeben(kunde)}
+
+
+@router.get("/me")
+def eigenes_profil(kunde: Kunde = Depends(aktueller_kunde)):
+    return {"kunde": _kunde_ausgeben(kunde)}
+
+
+@router.patch("/me")
+def profil_aendern(
+    daten: ProfilDaten,
+    kunde: Kunde = Depends(aktueller_kunde),
+    db: Session = Depends(get_db),
+):
+    for feld, wert in daten.dict(exclude_unset=True).items():
+        setattr(kunde, feld, wert.strip() if isinstance(wert, str) else wert)
+    db.commit()
+    db.refresh(kunde)
+    return {"nachricht": "Profil gespeichert.", "kunde": _kunde_ausgeben(kunde)}
+
+
+@router.get("/bestellungen")
+def eigene_bestellungen(
+    kunde: Kunde = Depends(aktueller_kunde),
+    db: Session = Depends(get_db),
+):
+    bestellungen = (
+        db.query(Bestellung)
+        .filter(Bestellung.kunde_id == kunde.id)
+        .order_by(Bestellung.erstellt_am.desc())
+        .all()
+    )
+    return {
+        "bestellungen": [
+            {
+                "bestellnummer": bestellung.bestellnummer,
+                "erstellt_am": bestellung.erstellt_am,
+                "bestellstatus": bestellung.bestellstatus,
+                "zahlungsstatus": bestellung.zahlungsstatus,
+                "gesamtbetrag": bestellung.gesamtbetrag,
+            }
+            for bestellung in bestellungen
+        ]
+    }
+
+
+@router.post("/email-aenderung/anfordern")
+def email_aenderung_anfordern(
+    daten: EmailAenderungDaten,
+    kunde: Kunde = Depends(aktueller_kunde),
+    db: Session = Depends(get_db),
+):
+    neue_email = _email_normalisieren(daten.neue_email)
+    if neue_email == kunde.email:
+        raise HTTPException(status_code=400, detail="Das ist bereits Ihre aktuelle E-Mail-Adresse.")
+    belegt = db.query(Kunde).filter(Kunde.email == neue_email, Kunde.id != kunde.id).first()
+    if belegt:
+        raise HTTPException(status_code=409, detail="Diese E-Mail-Adresse wird bereits verwendet.")
+
+    raw_token = secrets.token_urlsafe(32)
+    kunde.email_aenderung_token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    kunde.email_aenderung_neu = neue_email
+    kunde.email_aenderung_gueltig_bis = datetime.utcnow() + timedelta(minutes=EMAIL_TOKEN_MINUTES)
+    db.commit()
+
+    basis_url = os.getenv("KUNDENKONTO_URL", "https://rosenblaetter.github.io/rosenblaetter/konto.html")
+    link = f"{basis_url}?email_token={raw_token}"
+    sichere_email = html.escape(neue_email)
+    html_inhalt = (
+        "<p>Sie haben eine Änderung Ihrer E-Mail-Adresse für ROSEN &amp; BLÄTTER angefordert.</p>"
+        f"<p>Bitte bestätigen Sie die neue Adresse <strong>{sichere_email}</strong> innerhalb von {EMAIL_TOKEN_MINUTES} Minuten:</p>"
+        f'<p><a href="{html.escape(link, quote=True)}">Neue E-Mail-Adresse bestätigen</a></p>'
+        "<p>Wenn Sie diese Änderung nicht angefordert haben, können Sie diese Nachricht ignorieren.</p>"
+    )
+    try:
+        _brevo_email_senden(neue_email, "E-Mail-Adresse bestätigen – ROSEN & BLÄTTER", html_inhalt)
+    except Exception as exc:
+        kunde.email_aenderung_token_hash = None
+        kunde.email_aenderung_neu = None
+        kunde.email_aenderung_gueltig_bis = None
+        db.commit()
+        raise HTTPException(status_code=502, detail="Die Bestätigungs-E-Mail konnte nicht versendet werden.") from exc
+
+    return {"nachricht": "Bestätigungslink wurde an die neue E-Mail-Adresse gesendet."}
+
+
+@router.post("/email-aenderung/bestaetigen")
+def email_aenderung_bestaetigen(daten: EmailBestaetigungDaten, db: Session = Depends(get_db)):
+    token_hash = hashlib.sha256(daten.token.encode("utf-8")).hexdigest()
+    kunde = db.query(Kunde).filter(Kunde.email_aenderung_token_hash == token_hash).first()
+    if not kunde or not kunde.email_aenderung_neu or not kunde.email_aenderung_gueltig_bis:
+        raise HTTPException(status_code=400, detail="Der Bestätigungslink ist ungültig oder wurde bereits verwendet.")
+    if kunde.email_aenderung_gueltig_bis < datetime.utcnow():
+        raise HTTPException(status_code=400, detail="Der Bestätigungslink ist abgelaufen.")
+    belegt = db.query(Kunde).filter(Kunde.email == kunde.email_aenderung_neu, Kunde.id != kunde.id).first()
+    if belegt:
+        raise HTTPException(status_code=409, detail="Diese E-Mail-Adresse wird inzwischen bereits verwendet.")
+
+    kunde.email = kunde.email_aenderung_neu
+    kunde.email_aenderung_token_hash = None
+    kunde.email_aenderung_neu = None
+    kunde.email_aenderung_gueltig_bis = None
+    db.commit()
+    return {"nachricht": "E-Mail-Adresse erfolgreich bestätigt."}
