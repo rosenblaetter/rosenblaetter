@@ -376,7 +376,8 @@ async function leseAntwort(antwort, fehlermeldung) {
     // PRÜFEN, OB KUNDE VON PAYPAL ZURÜCKKOMMT
     // ========================================
 
-    await ladeKundenprofilFuerCheckout();
-
+    // Bestehende PayPal-Rückkehr sofort bearbeiten; Profilabruf ist optional.
     await verarbeitePayPalRueckkehr();
+
+    await ladeKundenprofilFuerCheckout();
 });
