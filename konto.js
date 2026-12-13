@@ -3,9 +3,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const TOKEN_KEY = "bw_kunden_token";
   const $ = id => document.getElementById(id);
   const translations = {
-    de: { welcome:"Willkommen", order:"Bestellung", noOrders:"Sie haben noch keine Bestellungen mit diesem Kundenkonto.", loggedIn:"Sie sind angemeldet.", registered:"Die Registrierung war erfolgreich. Sie können sich jetzt anmelden.", profileSaved:"Ihre Daten wurden gespeichert.", emailSent:"Wir haben einen Bestätigungslink an Ihre neue E-Mail-Adresse gesendet.", loggedOut:"Sie wurden abgemeldet.", emailConfirmed:"Ihre neue E-Mail-Adresse wurde bestätigt. Bitte melden Sie sich erneut an.", statusNew:"Neu", statusProcessing:"In Bearbeitung", statusDelivered:"Geliefert", statusCancelled:"Storniert", paymentLabel:"Zahlungsstatus", paymentPaid:"Bezahlt", paymentOpen:"Offen", paymentFailed:"Fehlgeschlagen", paymentUnknown:"Unbekannt", positions:"Positionen", total:"Gesamt" },
-    tr: { welcome:"Hoş geldiniz", order:"Sipariş", noOrders:"Bu müşteri hesabıyla henüz siparişiniz yok.", loggedIn:"Giriş yaptınız.", registered:"Kayıt başarılı. Şimdi giriş yapabilirsiniz.", profileSaved:"Bilgileriniz kaydedildi.", emailSent:"Yeni e-posta adresinize bir onay bağlantısı gönderdik.", loggedOut:"Çıkış yaptınız.", emailConfirmed:"Yeni e-posta adresiniz onaylandı. Lütfen yeniden giriş yapın.", statusNew:"Yeni", statusProcessing:"İşleniyor", statusDelivered:"Teslim edildi", statusCancelled:"İptal edildi", paymentLabel:"Ödeme durumu", paymentPaid:"Ödendi", paymentOpen:"Beklemede", paymentFailed:"Başarısız", paymentUnknown:"Bilinmiyor", positions:"Ürünler", total:"Toplam" },
-    ru: { welcome:"Добро пожаловать", order:"Заказ", noOrders:"У вас пока нет заказов в этом аккаунте.", loggedIn:"Вы вошли в систему.", registered:"Регистрация прошла успешно. Теперь вы можете войти.", profileSaved:"Ваши данные сохранены.", emailSent:"Мы отправили ссылку подтверждения на ваш новый адрес электронной почты.", loggedOut:"Вы вышли из системы.", emailConfirmed:"Ваш новый адрес электронной почты подтверждён. Пожалуйста, войдите снова.", statusNew:"Новый", statusProcessing:"В обработке", statusDelivered:"Доставлен", statusCancelled:"Отменён", paymentLabel:"Статус оплаты", paymentPaid:"Оплачен", paymentOpen:"Ожидает оплаты", paymentFailed:"Не удалось", paymentUnknown:"Неизвестно", positions:"Позиции", total:"Итого" }
+    de: { welcome:"Willkommen", order:"Bestellung", noOrders:"Sie haben noch keine Bestellungen mit diesem Kundenkonto.", loggedIn:"Sie sind angemeldet.", registered:"Die Registrierung war erfolgreich. Sie können sich jetzt anmelden.", profileSaved:"Ihre Daten wurden gespeichert.", emailSent:"Wir haben einen Bestätigungslink an Ihre neue E-Mail-Adresse gesendet.", loggedOut:"Sie wurden abgemeldet.", emailConfirmed:"Ihre neue E-Mail-Adresse wurde bestätigt. Bitte melden Sie sich erneut an.", statusNew:"Neu", statusProcessing:"In Bearbeitung", statusDelivered:"Geliefert", statusCancelled:"Storniert", paymentLabel:"Zahlungsstatus", paymentPaid:"Bezahlt", paymentOpen:"Offen", paymentFailed:"Fehlgeschlagen", paymentUnknown:"Unbekannt", positions:"Positionen", quantity:"Menge", unitPrice:"Einzelpreis", imageMissing:"Kein Bild", total:"Gesamt" },
+    tr: { welcome:"Hoş geldiniz", order:"Sipariş", noOrders:"Bu müşteri hesabıyla henüz siparişiniz yok.", loggedIn:"Giriş yaptınız.", registered:"Kayıt başarılı. Şimdi giriş yapabilirsiniz.", profileSaved:"Bilgileriniz kaydedildi.", emailSent:"Yeni e-posta adresinize bir onay bağlantısı gönderdik.", loggedOut:"Çıkış yaptınız.", emailConfirmed:"Yeni e-posta adresiniz onaylandı. Lütfen yeniden giriş yapın.", statusNew:"Yeni", statusProcessing:"İşleniyor", statusDelivered:"Teslim edildi", statusCancelled:"İptal edildi", paymentLabel:"Ödeme durumu", paymentPaid:"Ödendi", paymentOpen:"Beklemede", paymentFailed:"Başarısız", paymentUnknown:"Bilinmiyor", positions:"Ürünler", quantity:"Adet", unitPrice:"Birim fiyat", imageMissing:"Görsel yok", total:"Toplam" },
+    ru: { welcome:"Добро пожаловать", order:"Заказ", noOrders:"У вас пока нет заказов в этом аккаунте.", loggedIn:"Вы вошли в систему.", registered:"Регистрация прошла успешно. Теперь вы можете войти.", profileSaved:"Ваши данные сохранены.", emailSent:"Мы отправили ссылку подтверждения на ваш новый адрес электронной почты.", loggedOut:"Вы вышли из системы.", emailConfirmed:"Ваш новый адрес электронной почты подтверждён. Пожалуйста, войдите снова.", statusNew:"Новый", statusProcessing:"В обработке", statusDelivered:"Доставлен", statusCancelled:"Отменён", paymentLabel:"Статус оплаты", paymentPaid:"Оплачен", paymentOpen:"Ожидает оплаты", paymentFailed:"Не удалось", paymentUnknown:"Неизвестно", positions:"Позиции", quantity:"Количество", unitPrice:"Цена за единицу", imageMissing:"Нет изображения", total:"Итого" }
   };
   const language=()=>localStorage.getItem("blumenwelt-language")||"de";
   const t=key=>(translations[language()]||translations.de)[key]||translations.de[key];
@@ -68,12 +68,23 @@ document.addEventListener("DOMContentLoaded", () => {
       if(positions.length){
         const list=document.createElement("ul");list.className="account-order-lines";
         positions.forEach(item=>{
-          const li=document.createElement("li");
+          const li=document.createElement("li");li.className="account-order-line";
           const name=item.produktname||item.produkt_name||item.name||item.titel||"Artikel";
           const qty=Number(item.menge||item.anzahl||item.quantity||1);
           const unit=item.einzelpreis??item.preis??item.price;
-          li.textContent=name+" × "+qty+(unit!==undefined?" · "+money(unit):"");
-          list.append(li);
+          const image=item.bild_url||item.bild||item.image_url||"";
+          const imageBox=document.createElement("div");imageBox.className="account-order-product-image";
+          if(image){
+            const img=document.createElement("img");
+            img.src=/^https?:\\/\\//i.test(image)?image:API_URL+(image.startsWith("/")?image:"/"+image);
+            img.alt=name;img.loading="lazy";
+            img.addEventListener("error",()=>{imageBox.textContent=t("imageMissing");imageBox.classList.add("is-empty");});
+            imageBox.append(img);
+          }else{imageBox.textContent=t("imageMissing");imageBox.classList.add("is-empty");}
+          const details=document.createElement("div");details.className="account-order-product-details";
+          const productName=document.createElement("strong");productName.textContent=name;
+          const meta=document.createElement("span");meta.textContent=t("quantity")+": "+qty+(unit!==undefined?" · "+t("unitPrice")+": "+money(unit):"");
+          details.append(productName,meta);li.append(imageBox,details);list.append(li);
         });body.append(list);
       } else {
         const note=document.createElement("p");note.className="account-order-no-lines";note.textContent="Einzelpositionen sind für diese Bestellung derzeit nicht verfügbar.";
