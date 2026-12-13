@@ -62,31 +62,56 @@
 
       <section id="kontoBereich" hidden>
         <div class="account-toolbar"><h3 id="kontoBegruessung">Mein Konto</h3><button type="button" class="account-logout" id="logoutButton" data-de="Abmelden" data-tr="Çıkış yap" data-ru="Выйти">Abmelden</button></div>
-        <div class="account-grid">
-          <form id="profilForm" class="checkout-form">
-            <h3 data-de="Meine Daten" data-tr="Bilgilerim" data-ru="Мои данные">Meine Daten</h3>
-            <div class="checkout-field"><label for="profilName" data-de="Vor- und Nachname" data-tr="Ad ve soyad" data-ru="Имя и фамилия">Vor- und Nachname</label><input id="profilName" autocomplete="name" required pattern=".*\s+.*" title="Bitte Vor- und Nachnamen eingeben"></div>
-            <div class="checkout-field"><label for="profilTelefon" data-de="Telefonnummer" data-tr="Telefon" data-ru="Телефон">Telefonnummer</label><input id="profilTelefon" type="tel" autocomplete="tel"></div>
-            <div class="checkout-field"><label for="profilStrasse" data-de="Straße und Hausnummer" data-tr="Cadde ve kapı numarası" data-ru="Улица и номер дома">Straße und Hausnummer</label><input id="profilStrasse" autocomplete="street-address"></div>
-            <div class="checkout-row">
-              <div class="checkout-field"><label for="profilPlz" data-de="Postleitzahl" data-tr="Posta kodu" data-ru="Почтовый индекс">Postleitzahl</label><input id="profilPlz" autocomplete="postal-code" maxlength="5"></div>
-              <div class="checkout-field"><label for="profilStadt" data-de="Ort" data-tr="Şehir" data-ru="Город">Ort</label><input id="profilStadt" autocomplete="address-level2"></div>
-            </div>
-            <div class="checkout-field"><label for="profilEmail" data-de="Aktuelle E-Mail-Adresse" data-tr="Mevcut e-posta adresi" data-ru="Текущий адрес эл. почты">Aktuelle E-Mail-Adresse</label><input id="profilEmail" type="email" disabled></div>
-            <button class="checkout-submit" type="submit" data-de="Daten speichern" data-tr="Bilgileri kaydet" data-ru="Сохранить данные">Daten speichern</button>
-          </form>
-          <form id="emailForm" class="checkout-form">
-            <h3 data-de="E-Mail-Adresse ändern" data-tr="E-posta adresini değiştir" data-ru="Изменить адрес эл. почты">E-Mail-Adresse ändern</h3>
-            <p data-de="Die neue Adresse wird erst nach Bestätigung per E-Mail übernommen." data-tr="Yeni adres ancak e-posta onayından sonra etkinleştirilir." data-ru="Новый адрес будет изменён только после подтверждения по электронной почте.">Die neue Adresse wird erst nach Bestätigung per E-Mail übernommen.</p>
-            <div class="checkout-field"><label for="neueEmail" data-de="Neue E-Mail-Adresse" data-tr="Yeni e-posta adresi" data-ru="Новый адрес эл. почты">Neue E-Mail-Adresse</label><input id="neueEmail" type="email" required></div>
-            <button class="checkout-submit" type="submit" data-de="Bestätigungslink anfordern" data-tr="Onay bağlantısı iste" data-ru="Запросить ссылку подтверждения">Bestätigungslink anfordern</button>
-            <p class="account-hint" data-de="Der Bestätigungslink wird an die neue E-Mail-Adresse gesendet." data-tr="Onay bağlantısı yeni e-posta adresinize gönderilir." data-ru="Ссылка подтверждения будет отправлена на новый адрес электронной почты.">Der Bestätigungslink wird an die neue E-Mail-Adresse gesendet.</p>
-          </form>
+        <div class="account-layout">
+          <aside class="account-sidebar" aria-label="Kontomenü">
+            <h3 data-de="Mein Konto" data-tr="Hesabım" data-ru="Мой аккаунт">Mein Konto</h3>
+            <button type="button" class="account-tab is-active" data-account-tab="dashboard">Dashboard</button>
+            <button type="button" class="account-tab" data-account-tab="personal" data-de="Persönliche Daten" data-tr="Kişisel bilgiler" data-ru="Личные данные">Persönliche Daten</button>
+            <button type="button" class="account-tab" data-account-tab="address" data-de="Rechnungsadresse" data-tr="Fatura adresi" data-ru="Платёжный адрес">Rechnungsadresse</button>
+            <button type="button" class="account-tab" data-account-tab="orders" data-de="Bestellungen" data-tr="Siparişler" data-ru="Заказы">Bestellungen</button>
+          </aside>
+          <div class="account-content">
+            <section class="account-panel is-active" data-account-panel="dashboard">
+              <h2 data-de="Dashboard" data-tr="Genel bakış" data-ru="Обзор">Dashboard</h2>
+              <p class="account-panel-intro" id="dashboardWelcome">Willkommen in Ihrem Kundenkonto.</p>
+              <div class="account-stat-grid">
+                <article class="account-stat"><span data-de="Bestellungen insgesamt" data-tr="Toplam sipariş" data-ru="Всего заказов">Bestellungen insgesamt</span><strong id="dashboardOrderCount">0</strong></article>
+                <article class="account-stat"><span data-de="Letzte Bestellung" data-tr="Son sipariş" data-ru="Последний заказ">Letzte Bestellung</span><strong id="dashboardLastOrder">–</strong></article>
+              </div>
+              <div class="checkout-form account-dashboard-latest"><h3 data-de="Ihre letzten Bestellungen" data-tr="Son siparişleriniz" data-ru="Ваши последние заказы">Ihre letzten Bestellungen</h3><div id="dashboardOrders"></div></div>
+            </section>
+            <section class="account-panel" data-account-panel="personal">
+              <h2 data-de="Persönliche Daten" data-tr="Kişisel bilgiler" data-ru="Личные данные">Persönliche Daten</h2>
+              <form id="profilForm" class="checkout-form">
+                <div class="checkout-field"><label for="profilName" data-de="Vor- und Nachname" data-tr="Ad ve soyad" data-ru="Имя и фамилия">Vor- und Nachname</label><input id="profilName" autocomplete="name" required pattern=".*\s+.*" title="Bitte Vor- und Nachnamen eingeben"></div>
+                <div class="checkout-field"><label for="profilTelefon" data-de="Telefonnummer" data-tr="Telefon" data-ru="Телефон">Telefonnummer</label><input id="profilTelefon" type="tel" autocomplete="tel"></div>
+                <div class="checkout-field"><label for="profilEmail" data-de="Aktuelle E-Mail-Adresse" data-tr="Mevcut e-posta adresi" data-ru="Текущий адрес эл. почты">Aktuelle E-Mail-Adresse</label><input id="profilEmail" type="email" disabled></div>
+                <button class="checkout-submit" type="submit" data-de="Daten speichern" data-tr="Bilgileri kaydet" data-ru="Сохранить данные">Daten speichern</button>
+              </form>
+              <form id="emailForm" class="checkout-form account-subform">
+                <h3 data-de="E-Mail-Adresse ändern" data-tr="E-posta adresini değiştir" data-ru="Изменить адрес эл. почты">E-Mail-Adresse ändern</h3>
+                <p data-de="Die neue Adresse wird erst nach Bestätigung per E-Mail übernommen." data-tr="Yeni adres ancak e-posta onayından sonra etkinleştirilir." data-ru="Новый адрес будет изменён только после подтверждения по электронной почте.">Die neue Adresse wird erst nach Bestätigung per E-Mail übernommen.</p>
+                <div class="checkout-field"><label for="neueEmail" data-de="Neue E-Mail-Adresse" data-tr="Yeni e-posta adresi" data-ru="Новый адрес эл. почты">Neue E-Mail-Adresse</label><input id="neueEmail" type="email" required></div>
+                <button class="checkout-submit" type="submit" data-de="Bestätigungslink anfordern" data-tr="Onay bağlantısı iste" data-ru="Запросить ссылку подтверждения">Bestätigungslink anfordern</button>
+                <p class="account-hint" data-de="Der Bestätigungslink wird an die neue E-Mail-Adresse gesendet." data-tr="Onay bağlantısı yeni e-posta adresinize gönderilir." data-ru="Ссылка подтверждения будет отправлена на новый адрес электронной почты.">Der Bestätigungslink wird an die neue E-Mail-Adresse gesendet.</p>
+              </form>
+            </section>
+            <section class="account-panel" data-account-panel="address">
+              <h2 data-de="Rechnungsadresse" data-tr="Fatura adresi" data-ru="Платёжный адрес">Rechnungsadresse</h2>
+              <form id="adresseForm" class="checkout-form">
+                <div class="checkout-field"><label for="profilStrasse" data-de="Straße und Hausnummer" data-tr="Cadde ve kapı numarası" data-ru="Улица и номер дома">Straße und Hausnummer</label><input id="profilStrasse" autocomplete="street-address"></div>
+                <div class="checkout-row"><div class="checkout-field"><label for="profilPlz" data-de="Postleitzahl" data-tr="Posta kodu" data-ru="Почтовый индекс">Postleitzahl</label><input id="profilPlz" autocomplete="postal-code" maxlength="5"></div><div class="checkout-field"><label for="profilStadt" data-de="Ort" data-tr="Şehir" data-ru="Город">Ort</label><input id="profilStadt" autocomplete="address-level2"></div></div>
+                <button class="checkout-submit" type="submit" data-de="Rechnungsadresse speichern" data-tr="Fatura adresini kaydet" data-ru="Сохранить платёжный адрес">Rechnungsadresse speichern</button>
+              </form>
+            </section>
+            <section class="account-panel" data-account-panel="orders">
+              <div class="account-orders-heading"><div><h2 data-de="Meine Bestellungen" data-tr="Siparişlerim" data-ru="Мои заказы">Meine Bestellungen</h2><p data-de="Ihre bisherigen Bestellungen im Überblick" data-tr="Önceki siparişlerinize genel bakış" data-ru="Обзор ваших предыдущих заказов">Ihre bisherigen Bestellungen im Überblick</p></div>
+                <div class="account-sort"><button type="button" class="is-active" data-order-sort="newest" data-de="Neueste zuerst" data-tr="Önce en yeni" data-ru="Сначала новые">Neueste zuerst</button><button type="button" data-order-sort="oldest" data-de="Älteste zuerst" data-tr="Önce en eski" data-ru="Сначала старые">Älteste zuerst</button></div>
+              </div>
+              <div id="meineBestellungen"><p>Bestellungen werden geladen …</p></div>
+            </section>
+          </div>
         </div>
-        <section class="checkout-form account-orders">
-          <h3 data-de="Meine Bestellungen" data-tr="Siparişlerim" data-ru="Мои заказы">Meine Bestellungen</h3>
-          <div id="meineBestellungen"><p>Bestellungen werden geladen …</p></div>
-        </section>
       </section>
     </section>
   </main>
