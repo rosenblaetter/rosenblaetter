@@ -1056,3 +1056,127 @@ img { display: block; max-width: 100%; }
   .account-order { grid-template-columns: 1fr 1fr; gap: 8px; }
   .account-toolbar { align-items: flex-start; }
 }
+
+/* Elegante Kundenkonto-Navigation */
+.nav-account {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    z-index: 25;
+}
+.nav-account-guest,
+.nav-account-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 8px 13px;
+    border: 1px solid #e8dfc9;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #fffdf8, #f8f2e5);
+    color: var(--green);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.nav-account-guest:hover,
+.nav-account-button:hover {
+    border-color: #c5a45d;
+    box-shadow: 0 5px 16px #9a7a3a20;
+    color: #80642f;
+}
+.nav-account-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: #d7b86b;
+    color: #fff;
+    font-size: 19px;
+    line-height: 1;
+}
+.nav-account-copy {
+    display: grid;
+    gap: 1px;
+    text-align: left;
+    max-width: 175px;
+}
+.nav-account-copy small {
+    color: #8d7440;
+    font-size: 9px;
+    font-weight: 500;
+    line-height: 1.1;
+}
+.nav-account-copy strong {
+    overflow: hidden;
+    max-width: 175px;
+    color: var(--green);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.nav-account-chevron {
+    color: #9b7a3c;
+    font-size: 16px;
+    margin-left: 1px;
+}
+.nav-account-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 225px;
+    padding: 7px;
+    border: 1px solid #eee5d3;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 12px 30px #172b201f;
+}
+.nav-account.is-open .nav-account-menu { display: block; }
+.nav-account-menu a,
+.nav-account-logout {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #294438;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+.nav-account-menu a:hover,
+.nav-account-logout:hover { background: #faf6ed; color: #8a6c34; }
+.nav-account-menu a span:first-child,
+.nav-account-logout span:first-child {
+    width: 18px;
+    color: #b08d49;
+    font-size: 16px;
+    text-align: center;
+}
+.nav-account-separator { height: 1px; margin: 5px 4px; background: #eee8dc; }
+.nav-account-logout { color: #8a514b; }
+
+@media (max-width: 850px) {
+    .main-nav .nav-account { width: 100%; }
+    .main-nav .nav-account-guest,
+    .main-nav .nav-account-button { width: 100%; justify-content: flex-start; min-height: 48px; }
+    .main-nav .nav-account-menu {
+        position: static;
+        width: 100%;
+        margin-top: 6px;
+        box-shadow: none;
+        border-color: #f0eadf;
+    }
+    .nav-account-copy { max-width: none; }
+    .nav-account-copy strong { max-width: 100%; }
+}
