@@ -12,7 +12,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const locale=()=>({de:"de-DE",tr:"tr-TR",ru:"ru-RU"}[language()]||"de-DE");
   let aktuellerName="", letzteBestellungen=[], sortOrder="newest";
   const auth=$("kontoAuth"), area=$("kontoBereich"), message=$("kontoMeldung");
-  function meldung(text,error=false){message.textContent=text;message.classList.toggle("is-error",error);message.classList.toggle("is-success",!error);}
+  function meldung(text,error=false,highlight=false){
+    message.textContent=text;
+    message.classList.toggle("is-error",error);
+    message.classList.toggle("is-success",!error);
+    message.classList.remove("account-message-highlight");
+    if(highlight){
+      void message.offsetWidth;
+      message.classList.add("account-message-highlight");
+      message.scrollIntoView({behavior:"smooth",block:"center"});
+    }
+  }
   function token(){return localStorage.getItem(TOKEN_KEY);}
   async function api(path,options={}) {
     const headers={"Accept":"application/json",...(options.headers||{})};
@@ -138,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try{
       const parts=$("regName").value.trim().split(/\s+/);
       await api("/kunden/registrieren",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({vorname:parts.slice(0,-1).join(" "),nachname:parts.slice(-1).join(" "),email:$("regEmail").value.trim(),telefon:$("regTelefon").value.trim(),passwort:$("regPasswort").value})});
-      meldung(t("registered"));$("registerForm").reset();
+      $("registerForm").reset();meldung(t("registered"),false,true);
     }catch(error){meldung(error.message,true);}
   });
   $("profilForm").addEventListener("submit",async event=>{
