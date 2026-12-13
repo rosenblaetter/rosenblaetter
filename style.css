@@ -1254,7 +1254,7 @@ img { display: block; max-width: 100%; }
 .account-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
 .account-sidebar{padding:18px 16px;background:#fff;border:1px solid #e8e4d9;border-radius:12px;box-shadow:0 4px 16px rgba(9,45,36,.04)}
 .account-sidebar h3{margin:0 0 12px;color:var(--green);font:700 15px var(--sans);text-transform:uppercase;letter-spacing:.5px}
-.account-tab{display:block;width:100%;padding:11px 10px;margin:3px 0;border:0;border-radius:5px;background:transparent;color:#555;text-align:left;font:500 14px var(--sans);cursor:pointer}
+.account-tab{display:block;width:100%;padding:11px 10px;margin:3px 0;border:0;border-radius:5px;background:transparent;color:#555;text-align:left;font:500 14px "DM Sans",sans-serif;cursor:pointer}
 .account-tab:hover{background:#f8f5ed;color:var(--green)}
 .account-tab.is-active{background:#174b3b;color:#fff}
 .account-content{min-width:0}
