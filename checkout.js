@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const daten = await antwort.json();
             const kunde = daten.kunde || daten;
             const felder = {
-                kundenname: kunde.kundenname || kunde.name,
+                kundenname: kunde.kundenname || kunde.name || [kunde.vorname, kunde.nachname].filter(Boolean).join(" "),
                 email: kunde.email,
                 telefon: kunde.telefon,
                 strasse: kunde.strasse,
