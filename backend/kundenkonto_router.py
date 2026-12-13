@@ -31,7 +31,7 @@ router = APIRouter(prefix="/kunden", tags=["Kundenkonto"])
 kunden_oauth2 = OAuth2PasswordBearer(tokenUrl="/kunden/login", auto_error=False)
 
 JWT_SECRET = os.getenv("SECRET_KEY")
-JWT_ALGORITHM = os.getenv("ALGORITHM", "HS256")
+JWT_ALGORITHM = "HS256"  # Muss zum bestehenden Admin-/Backend-Schlüsselverfahren passen.
 TOKEN_MINUTES = int(os.getenv("KUNDEN_TOKEN_MINUTES", "720"))
 EMAIL_TOKEN_MINUTES = int(os.getenv("KUNDEN_EMAIL_TOKEN_MINUTES", "30"))
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
