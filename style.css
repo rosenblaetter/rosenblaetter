@@ -1348,3 +1348,85 @@ img { display: block; max-width: 100%; }
 .account-order-product-details strong{color:var(--green);font-size:13px}
 .account-order-product-details span{color:var(--muted);font-size:12px}
 @media(max-width:520px){.account-order-product-image{width:58px;height:58px;flex-basis:58px}.account-order-line{gap:9px}}
+
+
+/* Mobile Kopfzeile: Warenkorb oben, Kundenkonto direkt darunter */
+@media (max-width: 850px) {
+    .site-header > .mobile-header-actions {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        margin-left: auto;
+        margin-right: 10px;
+        position: relative;
+        z-index: 1002;
+    }
+    .mobile-header-actions .nav-cart-mobile {
+        display: inline-flex;
+        margin: 0;
+        padding: 3px 8px;
+        font-size: 22px;
+        line-height: 1;
+    }
+    .mobile-header-actions .nav-account {
+        display: flex;
+        width: auto;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+    }
+    .mobile-header-actions .nav-account-guest,
+    .mobile-header-actions .nav-account-button {
+        display: flex;
+        width: auto;
+        min-height: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 2px 5px;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        box-shadow: none;
+        text-align: center;
+    }
+    .mobile-header-actions .nav-account-icon {
+        width: 23px;
+        height: 23px;
+        font-size: 16px;
+    }
+    .mobile-header-actions .nav-account-guest > span:last-child,
+    .mobile-header-actions .nav-account-copy strong {
+        display: block;
+        max-width: 82px;
+        color: var(--green);
+        font-size: 9px;
+        line-height: 1.15;
+        text-align: center;
+        white-space: normal;
+    }
+    .mobile-header-actions .nav-account-copy {
+        display: flex;
+        max-width: 82px;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .mobile-header-actions .nav-account-copy small,
+    .mobile-header-actions .nav-account-chevron {
+        display: none;
+    }
+    .mobile-header-actions .nav-account-menu {
+        position: absolute;
+        top: calc(100% + 5px);
+        right: 0;
+        width: 225px;
+        margin: 0;
+        box-shadow: 0 12px 30px #172b201f;
+        z-index: 1005;
+    }
+}
