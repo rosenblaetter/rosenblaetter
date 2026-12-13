@@ -41,7 +41,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
 
 from database import get_db, engine, Base
-from models import Produkt, Bestellung, Bestellposition
+from models import Produkt, Bestellung, Bestellposition, Kunde
 
 # ========================================
 # GEHEIME EINSTELLUNGEN
@@ -49,6 +49,13 @@ from models import Produkt, Bestellung, Bestellposition
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
+
+# Separater Kundenkonto-Router; die Admin-Authentifizierung bleibt unverändert.
+from kundenkonto_router import (
+    router as kundenkonto_router,
+    kunden_oauth2,
+    optionaler_kunde_id,
+)
 
 # ========================================
 # PAYPAL KONFIGURATION
@@ -774,6 +781,8 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.include_router(kundenkonto_router)
+
 
 
 # ========================================
@@ -1416,7 +1425,8 @@ async def bild_hochladen(
 @app.post("/bestellungen", status_code=201)
 def bestellung_erstellen(
     daten: BestellungErstellen,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    token: str | None = Depends(kunden_oauth2),
 ):
 
     try:
@@ -1469,8 +1479,12 @@ def bestellung_erstellen(
                 )
             )
 
+        # Kundenkonto ist optional. Ohne gültigen Token bleibt es eine Gastbestellung.
+        kunde_id = optionaler_kunde_id(token, db)
+
         # Neue Bestellung anlegen
         neue_bestellung = Bestellung(
+            kunde_id=kunde_id,
             bestellnummer=f"BW-{uuid4().hex[:12].upper()}",
             kundenname=daten.kundenname,
             email=daten.email,
