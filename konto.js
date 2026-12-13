@@ -49,8 +49,9 @@ document.addEventListener("DOMContentLoaded", () => {
   async function ladeKonto() {
     const data = await api("/kunden/me");
     const customer = data.kunde || data;
-    $("kontoBegruessung").textContent = "Willkommen, " + (customer.kundenname || customer.name || "");
-    $("profilName").value = customer.kundenname || customer.name || "";
+    const vollname = customer.kundenname || customer.name || [customer.vorname, customer.nachname].filter(Boolean).join(" ");
+    $("kontoBegruessung").textContent = "Willkommen, " + vollname;
+    $("profilName").value = vollname;
     $("profilEmail").value = customer.email || "";
     $("profilTelefon").value = customer.telefon || "";
     $("profilStrasse").value = customer.strasse || "";
@@ -76,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     try {
       await api("/kunden/registrieren", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        kundenname: $("regName").value.trim(), email: $("regEmail").value.trim(),
+        vorname: $("regName").value.trim().split(/\\s+/).slice(0, -1).join(" "),\n        nachname: $("regName").value.trim().split(/\\s+/).slice(-1).join(" "), email: $("regEmail").value.trim(),
         telefon: $("regTelefon").value.trim(), passwort: $("regPasswort").value
       }) });
       meldung("Die Registrierung war erfolgreich. Sie können sich jetzt anmelden.");
@@ -88,7 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     try {
       await api("/kunden/me", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        kundenname: $("profilName").value.trim(), telefon: $("profilTelefon").value.trim(),
+        vorname: $("profilName").value.trim().split(/\\s+/).slice(0, -1).join(" "),\n        nachname: $("profilName").value.trim().split(/\\s+/).slice(-1).join(" "), telefon: $("profilTelefon").value.trim(),
         strasse: $("profilStrasse").value.trim(), plz: $("profilPlz").value.trim(), stadt: $("profilStadt").value.trim()
       }) });
       meldung("Ihre Daten wurden gespeichert.");
