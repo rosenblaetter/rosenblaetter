@@ -52,7 +52,7 @@
 
         <form id="registerForm" class="checkout-form">
           <h3 data-de="Konto erstellen" data-tr="Hesap oluştur" data-ru="Создать аккаунт">Konto erstellen</h3>
-          <div class="checkout-field"><label for="regName" data-de="Vor- und Nachname" data-tr="Ad ve soyad" data-ru="Имя и фамилия">Vor- und Nachname</label><input id="regName" autocomplete="name" required minlength="3"></div>
+          <div class="checkout-field"><label for="regName" data-de="Vor- und Nachname" data-tr="Ad ve soyad" data-ru="Имя и фамилия">Vor- und Nachname</label><input id="regName" autocomplete="name" required minlength="3" pattern=".*\\s+.*" title="Bitte Vor- und Nachnamen eingeben"></div>
           <div class="checkout-field"><label for="regEmail">E-Mail-Adresse</label><input id="regEmail" type="email" autocomplete="email" required></div>
           <div class="checkout-field"><label for="regTelefon" data-de="Telefonnummer" data-tr="Telefon" data-ru="Телефон">Telefonnummer</label><input id="regTelefon" type="tel" autocomplete="tel" required></div>
           <div class="checkout-field"><label for="regPasswort" data-de="Passwort (mindestens 8 Zeichen)" data-tr="Şifre (en az 8 karakter)" data-ru="Пароль (не менее 8 символов)">Passwort (mindestens 8 Zeichen)</label><input id="regPasswort" type="password" autocomplete="new-password" minlength="8" required></div>
@@ -65,7 +65,7 @@
         <div class="account-grid">
           <form id="profilForm" class="checkout-form">
             <h3 data-de="Meine Daten" data-tr="Bilgilerim" data-ru="Мои данные">Meine Daten</h3>
-            <div class="checkout-field"><label for="profilName">Vor- und Nachname</label><input id="profilName" autocomplete="name" required></div>
+            <div class="checkout-field"><label for="profilName">Vor- und Nachname</label><input id="profilName" autocomplete="name" required pattern=".*\\s+.*" title="Bitte Vor- und Nachnamen eingeben"></div>
             <div class="checkout-field"><label for="profilTelefon">Telefonnummer</label><input id="profilTelefon" type="tel" autocomplete="tel"></div>
             <div class="checkout-field"><label for="profilStrasse">Straße und Hausnummer</label><input id="profilStrasse" autocomplete="street-address"></div>
             <div class="checkout-row">
