@@ -2,6 +2,46 @@ document.addEventListener("DOMContentLoaded", () => {
   const API_URL = "https://casalivr.uber.space/blumenwelt-api";
   const TOKEN_KEY = "bw_kunden_token";
   const $ = (id) => document.getElementById(id);
+  const translations = {
+    de: {
+      welcome: "Willkommen", order: "Bestellung",
+      noOrders: "Sie haben noch keine Bestellungen mit diesem Kundenkonto.",
+      loggedIn: "Sie sind angemeldet.",
+      registered: "Die Registrierung war erfolgreich. Sie können sich jetzt anmelden.",
+      profileSaved: "Ihre Daten wurden gespeichert.",
+      emailSent: "Wir haben einen Bestätigungslink an Ihre neue E-Mail-Adresse gesendet.",
+      loggedOut: "Sie wurden abgemeldet.",
+      emailConfirmed: "Ihre neue E-Mail-Adresse wurde bestätigt. Bitte melden Sie sich erneut an.",
+      statusNew: "Neu", statusProcessing: "In Bearbeitung", statusDelivered: "Geliefert", statusCancelled: "Storniert"
+    },
+    tr: {
+      welcome: "Hoş geldiniz", order: "Sipariş",
+      noOrders: "Bu müşteri hesabıyla henüz siparişiniz yok.",
+      loggedIn: "Giriş yaptınız.",
+      registered: "Kayıt başarılı. Şimdi giriş yapabilirsiniz.",
+      profileSaved: "Bilgileriniz kaydedildi.",
+      emailSent: "Yeni e-posta adresinize bir onay bağlantısı gönderdik.",
+      loggedOut: "Çıkış yaptınız.",
+      emailConfirmed: "Yeni e-posta adresiniz onaylandı. Lütfen yeniden giriş yapın.",
+      statusNew: "Yeni", statusProcessing: "İşleniyor", statusDelivered: "Teslim edildi", statusCancelled: "İptal edildi"
+    },
+    ru: {
+      welcome: "Добро пожаловать", order: "Заказ",
+      noOrders: "У вас пока нет заказов в этом аккаунте.",
+      loggedIn: "Вы вошли в систему.",
+      registered: "Регистрация прошла успешно. Теперь вы можете войти.",
+      profileSaved: "Ваши данные сохранены.",
+      emailSent: "Мы отправили ссылку подтверждения на ваш новый адрес электронной почты.",
+      loggedOut: "Вы вышли из системы.",
+      emailConfirmed: "Ваш новый адрес электронной почты подтверждён. Пожалуйста, войдите снова.",
+      statusNew: "Новый", statusProcessing: "В обработке", statusDelivered: "Доставлен", statusCancelled: "Отменён"
+    }
+  };
+  const language = () => localStorage.getItem("blumenwelt-language") || "de";
+  const t = (key) => (translations[language()] || translations.de)[key] || translations.de[key];
+  const locale = () => ({ de: "de-DE", tr: "tr-TR", ru: "ru-RU" }[language()] || "de-DE");
+  let aktuellerName = "";
+  let letzteBestellungen = [];
   const auth = $("kontoAuth"), area = $("kontoBereich"), message = $("kontoMeldung");
 
   function meldung(text, error = false) {
@@ -24,9 +64,11 @@ document.addEventListener("DOMContentLoaded", () => {
     area.hidden = !value;
   }
   function renderOrders(orders) {
+    letzteBestellungen = Array.isArray(orders) ? orders : [];
+    orders = letzteBestellungen;
     const host = $("meineBestellungen");
     if (!Array.isArray(orders) || !orders.length) {
-      host.innerHTML = "<p>Sie haben noch keine Bestellungen mit diesem Kundenkonto.</p>";
+      host.textContent = t("noOrders");
       return;
     }
     host.replaceChildren();
@@ -34,11 +76,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const row = document.createElement("article");
       row.className = "account-order";
       const heading = document.createElement("strong");
-      heading.textContent = "Bestellung " + (order.bestellnummer || "");
+      heading.textContent = t("order") + " " + (order.bestellnummer || "");
       const status = document.createElement("span");
-      status.textContent = order.bestellstatus || order.status || order.zahlungsstatus || "eingegangen";
+      const rawStatus = order.bestellstatus || order.status || order.zahlungsstatus || "neu";
+      const statusKeys = { neu: "statusNew", in_bearbeitung: "statusProcessing", geliefert: "statusDelivered", storniert: "statusCancelled" };
+      status.textContent = statusKeys[rawStatus] ? t(statusKeys[rawStatus]) : rawStatus;
       const date = document.createElement("small");
-      date.textContent = order.erstellt_am ? new Date(order.erstellt_am).toLocaleDateString() : "";
+      date.textContent = order.erstellt_am ? new Date(order.erstellt_am).toLocaleDateString(locale()) : "";
       const total = document.createElement("b");
       const amount = Number(order.gesamtbetrag || 0);
       total.textContent = amount.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
@@ -50,7 +94,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = await api("/kunden/me");
     const customer = data.kunde || data;
     const vollname = customer.kundenname || customer.name || [customer.vorname, customer.nachname].filter(Boolean).join(" ");
-    $("kontoBegruessung").textContent = "Willkommen, " + vollname;
+    aktuellerName = vollname;
+    $("kontoBegruessung").textContent = t("welcome") + ", " + vollname;
     $("profilName").value = vollname;
     $("profilEmail").value = customer.email || "";
     $("profilTelefon").value = customer.telefon || "";
@@ -69,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!data.access_token) throw new Error("Das Backend hat kein Anmeldetoken geliefert.");
       localStorage.setItem(TOKEN_KEY, data.access_token);
       await ladeKonto();
-      meldung("Sie sind angemeldet.");
+      meldung(t("loggedIn"));
     } catch (error) { meldung(error.message, true); }
   });
 
@@ -81,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
         nachname: $("regName").value.trim().split(/\s+/).slice(-1).join(" "), email: $("regEmail").value.trim(),
         telefon: $("regTelefon").value.trim(), passwort: $("regPasswort").value
       }) });
-      meldung("Die Registrierung war erfolgreich. Sie können sich jetzt anmelden.");
+      meldung(t("registered"));
       $("registerForm").reset();
     } catch (error) { meldung(error.message, true); }
   });
@@ -94,7 +139,7 @@ document.addEventListener("DOMContentLoaded", () => {
         nachname: $("profilName").value.trim().split(/\s+/).slice(-1).join(" "), telefon: $("profilTelefon").value.trim(),
         strasse: $("profilStrasse").value.trim(), plz: $("profilPlz").value.trim(), stadt: $("profilStadt").value.trim()
       }) });
-      meldung("Ihre Daten wurden gespeichert.");
+      meldung(t("profileSaved"));
     } catch (error) { meldung(error.message, true); }
   });
 
@@ -102,7 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     try {
       await api("/kunden/email-aenderung/anfordern", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ neue_email: $("neueEmail").value.trim() }) });
-      meldung("Wir haben einen Bestätigungslink an Ihre neue E-Mail-Adresse gesendet.");
+      meldung(t("emailSent"));
       $("emailForm").reset();
     } catch (error) { meldung(error.message, true); }
   });
@@ -110,8 +155,16 @@ document.addEventListener("DOMContentLoaded", () => {
   $("logoutButton").addEventListener("click", () => {
     localStorage.removeItem(TOKEN_KEY);
     showLoggedIn(false);
-    meldung("Sie wurden abgemeldet.");
+    meldung(t("loggedOut"));
   });
+
+  const languageToggle = $("languageToggle");
+  if (languageToggle) {
+    languageToggle.addEventListener("change", () => {
+      if (aktuellerName) $("kontoBegruessung").textContent = t("welcome") + ", " + aktuellerName;
+      if (area && !area.hidden) renderOrders(letzteBestellungen);
+    });
+  }
 
   const emailToken = new URLSearchParams(window.location.search).get("email_token");
   if (emailToken) {
@@ -123,7 +176,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }).then(() => {
       localStorage.removeItem(TOKEN_KEY);
       window.history.replaceState({}, document.title, window.location.pathname);
-      meldung("Ihre neue E-Mail-Adresse wurde bestätigt. Bitte melden Sie sich erneut an.");
+      meldung(t("emailConfirmed"));
     }).catch(error => meldung(error.message, true));
   } else if (token()) {
     ladeKonto().catch(error => {
