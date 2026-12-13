@@ -118,6 +118,24 @@ def aktueller_kunde(
     return kunde
 
 
+def optionaler_kunde_id(token: str | None, db: Session) -> int | None:
+    """
+    Optionaler Auth-Check ausschließlich für das Anlegen neuer Bestellungen.
+    Kein oder ungültiger Kundentoken bedeutet Gastbestellung, nicht Checkout-Abbruch.
+    """
+    if not token or not JWT_SECRET:
+        return None
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("typ") != "kunde":
+            return None
+        kunde_id = int(payload.get("sub", ""))
+        kunde = db.get(Kunde, kunde_id)
+        return kunde.id if kunde and kunde.aktiv else None
+    except (JWTError, ValueError, TypeError):
+        return None
+
+
 def _brevo_email_senden(empfaenger: str, betreff: str, html_inhalt: str) -> None:
     api_key = os.getenv("BREVO_API_KEY")
     sender_email = os.getenv("BREVO_SENDER_EMAIL")
