@@ -14,7 +14,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 92px; }
-body { margin: 0; color: var(--ink); background: #fff; font-family: var(--sans); }
+body { margin: 0; color: var(--ink); background: #fff; font-family: "DM Sans",sans-serif; }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
 .topline { padding: 8px 15px; text-align: center; background: var(--green); color: #e9d8a8; font-size: 10px; letter-spacing: 2.4px; }
@@ -1253,7 +1253,7 @@ img { display: block; max-width: 100%; }
 /* Kundenkonto-Dashboard im Stil von TOHFA'S */
 .account-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
 .account-sidebar{padding:18px 16px;background:#fff;border:1px solid #e8e4d9;border-radius:12px;box-shadow:0 4px 16px rgba(9,45,36,.04)}
-.account-sidebar h3{margin:0 0 12px;color:var(--green);font:700 15px var(--sans);text-transform:uppercase;letter-spacing:.5px}
+.account-sidebar h3{margin:0 0 12px;color:var(--green);font:700 15px "DM Sans",sans-serif;text-transform:uppercase;letter-spacing:.5px}
 .account-tab{display:block;width:100%;padding:11px 10px;margin:3px 0;border:0;border-radius:5px;background:transparent;color:#555;text-align:left;font:500 14px "DM Sans",sans-serif;cursor:pointer}
 .account-tab:hover{background:#f8f5ed;color:var(--green)}
 .account-tab.is-active{background:#174b3b;color:#fff}
@@ -1272,7 +1272,7 @@ img { display: block; max-width: 100%; }
 .account-orders-heading h2{margin-bottom:6px}
 .account-orders-heading p{margin:0;color:var(--muted);font-size:13px}
 .account-sort{display:flex;gap:8px;flex-wrap:wrap}
-.account-sort button{padding:9px 13px;border:0;border-radius:5px;background:#e8e8e8;color:#333;font:600 12px var(--sans);cursor:pointer}
+.account-sort button{padding:9px 13px;border:0;border-radius:5px;background:#e8e8e8;color:#333;font:600 12px "DM Sans",sans-serif;cursor:pointer}
 .account-sort button.is-active{background:#174b3b;color:#fff}
 .account-order-card{margin:0 0 16px;background:#fff;border:1px solid #e8e4d9;border-radius:10px;overflow:hidden;box-shadow:0 4px 14px rgba(9,45,36,.04)}
 .account-order-card-head{display:grid;grid-template-columns:1fr auto;gap:5px 15px;align-items:center;padding:15px 17px;background:#faf9f6;border-bottom:1px solid #eee9df}
