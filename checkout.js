@@ -4,7 +4,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!formular) return;
 
     const API_URL = "https://casalivr.uber.space/blumenwelt-api";
-    const WARENKORB_KEY = "blumenwelt_warenkorb";
+    
+// Warenkorb je Kundenkonto trennen; Gäste erhalten einen eigenen Warenkorb.
+function blumenweltWarenkorbSpeicherKey() {
+    const token = localStorage.getItem("bw_kunden_token");
+    if (!token) return "blumenwelt_warenkorb_gast";
+    try {
+        const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        if (payload && payload.sub !== undefined && payload.sub !== null) {
+            return "blumenwelt_warenkorb_kunde_" + String(payload.sub);
+        }
+    } catch (error) {
+        // Ungültige/alte Tokens bekommen einen eigenen Speicher statt den Gastkorb zu teilen.
+    }
+    return "blumenwelt_warenkorb_token_" + encodeURIComponent(token);
+}
+
     const PENDING_ORDER_KEY = "bw_paypal_bestellnummer";
     const KUNDEN_TOKEN_KEY = "bw_kunden_token";
 
@@ -248,7 +263,8 @@ async function leseAntwort(antwort, fehlermeldung) {
             );
 
             // Warenkorb erst nach bestätigter Zahlung löschen
-            localStorage.removeItem(WARENKORB_KEY);
+            localStorage.removeItem(blumenweltWarenkorbSpeicherKey());
+            window.dispatchEvent(new CustomEvent("blumenwelt-warenkorb-geaendert"));
             sessionStorage.removeItem(PENDING_ORDER_KEY);
 
             // Zur Danke-Seite weiterleiten
@@ -284,7 +300,7 @@ async function leseAntwort(antwort, fehlermeldung) {
         if (!formular.reportValidity()) return;
 
         const warenkorb = JSON.parse(
-            localStorage.getItem(WARENKORB_KEY) || "[]"
+            localStorage.getItem(blumenweltWarenkorbSpeicherKey()) || "[]"
         );
 
         if (!warenkorb.length) {
