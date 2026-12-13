@@ -451,3 +451,41 @@ if (yearElement) {
     });
     refresh();
 })();
+
+// ========================================
+// WARENKORB-ANZAHL SEITENÜBERGREIFEND AKTUALISIEREN
+// ========================================
+(() => {
+    const WARENKORB_KEY = "blumenwelt_warenkorb";
+
+    function aktualisiereGlobaleWarenkorbAnzahl() {
+        let warenkorb = [];
+        try {
+            warenkorb = JSON.parse(localStorage.getItem(WARENKORB_KEY) || "[]");
+            if (!Array.isArray(warenkorb)) warenkorb = [];
+        } catch {
+            warenkorb = [];
+        }
+
+        const gesamtMenge = warenkorb.reduce((summe, artikel) => {
+            return summe + Math.max(0, Number(artikel.menge) || 0);
+        }, 0);
+
+        ["warenkorbAnzahl", "warenkorbAnzahlMobile"].forEach((id) => {
+            const anzeige = document.getElementById(id);
+            if (anzeige) anzeige.textContent = String(gesamtMenge);
+        });
+    }
+
+    // Direkt beim Laden sowie nach Anmeldung und Warenkorbänderungen aktualisieren.
+    aktualisiereGlobaleWarenkorbAnzahl();
+    window.addEventListener("bw-kunden-auth-changed", aktualisiereGlobaleWarenkorbAnzahl);
+    window.addEventListener("storage", (event) => {
+        if (!event.key || event.key === WARENKORB_KEY) {
+            aktualisiereGlobaleWarenkorbAnzahl();
+        }
+    });
+    window.addEventListener("pageshow", aktualisiereGlobaleWarenkorbAnzahl);
+    window.addEventListener("blumenwelt-warenkorb-geaendert", aktualisiereGlobaleWarenkorbAnzahl);
+})();
+
