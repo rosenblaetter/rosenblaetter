@@ -100,6 +100,23 @@ class Kunde(Base):
     )
 
 
+class PasswortResetToken(Base):
+    __tablename__ = "passwort_reset_tokens"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    kunde_id: Mapped[int] = mapped_column(
+        ForeignKey("kunden.id"), nullable=False, index=True
+    )
+    token_hash: Mapped[str] = mapped_column(
+        String(64), unique=True, nullable=False, index=True
+    )
+    erstellt_am: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.current_timestamp(), nullable=False
+    )
+    gueltig_bis: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    verwendet_am: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 class Bestellung(Base):
     __tablename__ = "bestellungen"
 
