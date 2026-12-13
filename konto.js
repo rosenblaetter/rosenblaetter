@@ -77,7 +77,8 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     try {
       await api("/kunden/registrieren", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        vorname: $("regName").value.trim().split(/\\s+/).slice(0, -1).join(" "),\n        nachname: $("regName").value.trim().split(/\\s+/).slice(-1).join(" "), email: $("regEmail").value.trim(),
+        vorname: $("regName").value.trim().split(/\s+/).slice(0, -1).join(" "),
+        nachname: $("regName").value.trim().split(/\s+/).slice(-1).join(" "), email: $("regEmail").value.trim(),
         telefon: $("regTelefon").value.trim(), passwort: $("regPasswort").value
       }) });
       meldung("Die Registrierung war erfolgreich. Sie können sich jetzt anmelden.");
@@ -89,7 +90,8 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     try {
       await api("/kunden/me", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        vorname: $("profilName").value.trim().split(/\\s+/).slice(0, -1).join(" "),\n        nachname: $("profilName").value.trim().split(/\\s+/).slice(-1).join(" "), telefon: $("profilTelefon").value.trim(),
+        vorname: $("profilName").value.trim().split(/\s+/).slice(0, -1).join(" "),
+        nachname: $("profilName").value.trim().split(/\s+/).slice(-1).join(" "), telefon: $("profilTelefon").value.trim(),
         strasse: $("profilStrasse").value.trim(), plz: $("profilPlz").value.trim(), stadt: $("profilStadt").value.trim()
       }) });
       meldung("Ihre Daten wurden gespeichert.");
