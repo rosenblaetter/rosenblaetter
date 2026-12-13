@@ -3,9 +3,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const TOKEN_KEY = "bw_kunden_token";
   const $ = id => document.getElementById(id);
   const translations = {
-    de: { welcome:"Willkommen", order:"Bestellung", noOrders:"Sie haben noch keine Bestellungen mit diesem Kundenkonto.", loggedIn:"Sie sind angemeldet.", registered:"Die Registrierung war erfolgreich. Sie können sich jetzt anmelden.", profileSaved:"Ihre Daten wurden gespeichert.", emailSent:"Wir haben einen Bestätigungslink an Ihre neue E-Mail-Adresse gesendet.", loggedOut:"Sie wurden abgemeldet.", emailConfirmed:"Ihre neue E-Mail-Adresse wurde bestätigt. Bitte melden Sie sich erneut an.", statusNew:"Neu", statusProcessing:"In Bearbeitung", statusDelivered:"Geliefert", statusCancelled:"Storniert", positions:"Positionen", total:"Gesamt" },
-    tr: { welcome:"Hoş geldiniz", order:"Sipariş", noOrders:"Bu müşteri hesabıyla henüz siparişiniz yok.", loggedIn:"Giriş yaptınız.", registered:"Kayıt başarılı. Şimdi giriş yapabilirsiniz.", profileSaved:"Bilgileriniz kaydedildi.", emailSent:"Yeni e-posta adresinize bir onay bağlantısı gönderdik.", loggedOut:"Çıkış yaptınız.", emailConfirmed:"Yeni e-posta adresiniz onaylandı. Lütfen yeniden giriş yapın.", statusNew:"Yeni", statusProcessing:"İşleniyor", statusDelivered:"Teslim edildi", statusCancelled:"İptal edildi", positions:"Ürünler", total:"Toplam" },
-    ru: { welcome:"Добро пожаловать", order:"Заказ", noOrders:"У вас пока нет заказов в этом аккаунте.", loggedIn:"Вы вошли в систему.", registered:"Регистрация прошла успешно. Теперь вы можете войти.", profileSaved:"Ваши данные сохранены.", emailSent:"Мы отправили ссылку подтверждения на ваш новый адрес электронной почты.", loggedOut:"Вы вышли из системы.", emailConfirmed:"Ваш новый адрес электронной почты подтверждён. Пожалуйста, войдите снова.", statusNew:"Новый", statusProcessing:"В обработке", statusDelivered:"Доставлен", statusCancelled:"Отменён", positions:"Позиции", total:"Итого" }
+    de: { welcome:"Willkommen", order:"Bestellung", noOrders:"Sie haben noch keine Bestellungen mit diesem Kundenkonto.", loggedIn:"Sie sind angemeldet.", registered:"Die Registrierung war erfolgreich. Sie können sich jetzt anmelden.", profileSaved:"Ihre Daten wurden gespeichert.", emailSent:"Wir haben einen Bestätigungslink an Ihre neue E-Mail-Adresse gesendet.", loggedOut:"Sie wurden abgemeldet.", emailConfirmed:"Ihre neue E-Mail-Adresse wurde bestätigt. Bitte melden Sie sich erneut an.", statusNew:"Neu", statusProcessing:"In Bearbeitung", statusDelivered:"Geliefert", statusCancelled:"Storniert", paymentLabel:"Zahlungsstatus", paymentPaid:"Bezahlt", paymentOpen:"Offen", paymentFailed:"Fehlgeschlagen", paymentUnknown:"Unbekannt", positions:"Positionen", total:"Gesamt" },
+    tr: { welcome:"Hoş geldiniz", order:"Sipariş", noOrders:"Bu müşteri hesabıyla henüz siparişiniz yok.", loggedIn:"Giriş yaptınız.", registered:"Kayıt başarılı. Şimdi giriş yapabilirsiniz.", profileSaved:"Bilgileriniz kaydedildi.", emailSent:"Yeni e-posta adresinize bir onay bağlantısı gönderdik.", loggedOut:"Çıkış yaptınız.", emailConfirmed:"Yeni e-posta adresiniz onaylandı. Lütfen yeniden giriş yapın.", statusNew:"Yeni", statusProcessing:"İşleniyor", statusDelivered:"Teslim edildi", statusCancelled:"İptal edildi", paymentLabel:"Ödeme durumu", paymentPaid:"Ödendi", paymentOpen:"Beklemede", paymentFailed:"Başarısız", paymentUnknown:"Bilinmiyor", positions:"Ürünler", total:"Toplam" },
+    ru: { welcome:"Добро пожаловать", order:"Заказ", noOrders:"У вас пока нет заказов в этом аккаунте.", loggedIn:"Вы вошли в систему.", registered:"Регистрация прошла успешно. Теперь вы можете войти.", profileSaved:"Ваши данные сохранены.", emailSent:"Мы отправили ссылку подтверждения на ваш новый адрес электронной почты.", loggedOut:"Вы вышли из системы.", emailConfirmed:"Ваш новый адрес электронной почты подтверждён. Пожалуйста, войдите снова.", statusNew:"Новый", statusProcessing:"В обработке", statusDelivered:"Доставлен", statusCancelled:"Отменён", paymentLabel:"Статус оплаты", paymentPaid:"Оплачен", paymentOpen:"Ожидает оплаты", paymentFailed:"Не удалось", paymentUnknown:"Неизвестно", positions:"Позиции", total:"Итого" }
   };
   const language=()=>localStorage.getItem("blumenwelt-language")||"de";
   const t=key=>(translations[language()]||translations.de)[key]||translations.de[key];
@@ -35,9 +35,16 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function money(value){return Number(value||0).toLocaleString(locale(),{style:"currency",currency:"EUR"});}
   function orderStatus(order){
-    const raw=order.bestellstatus||order.status||order.zahlungsstatus||"neu";
+    const raw=order.bestellstatus||order.status||"neu";
     const keys={neu:"statusNew",offen:"statusNew",in_bearbeitung:"statusProcessing",geliefert:"statusDelivered",storniert:"statusCancelled"};
     return {raw,label:keys[raw]?t(keys[raw]):raw};
+  }
+  function paymentStatus(order){
+    const raw=String(order.zahlungsstatus||"").toLowerCase();
+    if(["bezahlt","paid","completed","abgeschlossen"].includes(raw)) return {raw:"bezahlt",label:t("paymentPaid")};
+    if(["offen","pending","nicht_bezahlt","unbezahlt"].includes(raw)) return {raw:"offen",label:t("paymentOpen")};
+    if(["fehlgeschlagen","failed","abgebrochen","cancelled","canceled"].includes(raw)) return {raw:"fehlgeschlagen",label:t("paymentFailed")};
+    return {raw:"unbekannt",label:t("paymentUnknown")};
   }
   function positionsOf(order){
     const value=order.positionen||order.bestellpositionen||order.artikel||order.items||[];
@@ -50,9 +57,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const card=document.createElement("article");card.className="account-order-card";
       const head=document.createElement("div");head.className="account-order-card-head";
       const title=document.createElement("strong");title.textContent=t("order")+" "+(order.bestellnummer||order.id||"");
-      const status=document.createElement("span");const s=orderStatus(order);status.className="account-status status-"+(s.raw||"neu");status.textContent=s.label;
+      const status=document.createElement("span");const s=orderStatus(order);status.className="account-status status-"+(s.raw||"neu");status.textContent=t("order")+": "+s.label;
+      const payment=document.createElement("span");const p=paymentStatus(order);payment.className="account-payment-status payment-"+p.raw;payment.textContent=t("paymentLabel")+": "+p.label;
+      const statusRow=document.createElement("div");statusRow.className="account-order-status-row";statusRow.append(status,payment);
       const date=document.createElement("small");const d=orderDate(order);date.textContent=d?d.toLocaleString(locale(),{dateStyle:"short",timeStyle:"short"}):"";
-      head.append(title,status,date);card.append(head);
+      head.append(title,statusRow,date);card.append(head);
       const body=document.createElement("div");body.className="account-order-card-body";
       const label=document.createElement("b");label.textContent=t("positions")+":";body.append(label);
       const positions=positionsOf(order);

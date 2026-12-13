@@ -1289,3 +1289,13 @@ img { display: block; max-width: 100%; }
 .account-order-no-lines{margin:8px 0;color:var(--muted);font-size:12px}
 @media(max-width:800px){.account-layout{grid-template-columns:1fr;gap:18px}.account-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.account-sidebar h3{grid-column:1/-1}.account-tab{font-size:13px}}
 @media(max-width:520px){.account-stat-grid{grid-template-columns:1fr}.account-sidebar{grid-template-columns:1fr 1fr}.account-order-card-head{padding:13px}.account-order-card-body{padding:13px}.account-orders-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* Kundenkonto: Bestellstatus und Zahlungsstatus getrennt anzeigen */
+.account-order-status-row{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.account-order-status-row .account-status{grid-column:auto;grid-row:auto}
+.account-payment-status{display:inline-block;padding:5px 11px;border-radius:20px;background:#eee8d8;color:#5d4a20;font-size:10px;font-weight:700;text-transform:uppercase}
+.account-payment-status.payment-bezahlt{background:#e2f0e5;color:#23613a}
+.account-payment-status.payment-offen{background:#fff0d6;color:#805600}
+.account-payment-status.payment-fehlgeschlagen{background:#f8e3e1;color:#963c35}
+@media(max-width:520px){.account-order-status-row{gap:4px}.account-status,.account-payment-status{font-size:9px;padding:4px 8px}}
