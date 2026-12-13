@@ -1230,3 +1230,21 @@ img { display: block; max-width: 100%; }
         box-shadow: 0 12px 30px #172b201f;
     }
 }
+
+
+/* Dezenter Inhaberzugang im Footer */
+.footer-admin-link {
+    margin: 17px 0 0;
+    font-size: 11px;
+}
+.footer-admin-link a {
+    color: #bca56e;
+    opacity: .82;
+    text-decoration: none;
+    transition: opacity .2s ease, color .2s ease;
+}
+.footer-admin-link a:hover {
+    color: #f2dfad;
+    opacity: 1;
+    text-decoration: underline;
+}
