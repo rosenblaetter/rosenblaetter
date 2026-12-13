@@ -30,7 +30,8 @@ Dieser Vertrag gehört zum Branch `feature/kundenkonto-entwurf`. Er beschreibt d
 {
   "kunde": {
     "id": 123,
-    "vorname": "Vorname",\n    "nachname": "Nachname",
+    "vorname": "Vorname",
+    "nachname": "Nachname",
     "email": "kunde@example.com",
     "telefon": "0123456789",
     "strasse": "Musterweg 1",
