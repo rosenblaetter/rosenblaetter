@@ -12,6 +12,8 @@ Die Integration ist im Branch `feature/kundenkonto-entwurf` vorbereitet:
 
 **Nicht auf Uberspace ausgeführt. Nicht in Produktion bereitgestellt. Keine Datenbank geändert.**
 
+Das Archiv `blumenwelt-backend-ohne-geheimnisse.tar.gz` ist der ursprüngliche Quellstand. Für diesen Entwurf sind die einzelnen Dateien im Ordner `backend` maßgeblich; das Archiv wurde nicht neu gepackt.
+
 ## 1. Sicherheitsgrenzen
 
 - Kunden-Tokens verwenden den vorhandenen `SECRET_KEY`, den Claim `typ="kunde"` und HS256.
@@ -46,20 +48,27 @@ mariadb-dump casalivr_blumenwelt > ~/blumenwelt-vor-kundenkonto.sql
 ls -lh ~/blumenwelt-vor-kundenkonto.sql
 ```
 
-Danach die neuen Backend-Dateien übertragen und zunächst den Trockenlauf ausführen:
+Sicherer Ablauf, damit die laufende API nicht mit einer noch fehlenden Spalte neu startet:
+
+1. Zuerst das vollständige Backup erstellen und prüfen.
+2. Die aktualisierten Dateien `models.py`, `kundenkonto_router.py` und `migration_kundenkonto.py` in den Backend-Ordner übertragen. Die laufende API noch nicht neu starten.
+3. Den Trockenlauf ausführen:
 
 ```bash
 cd ~/blumenwelt-api
 python migration_kundenkonto.py
 ```
 
-Der Trockenlauf nimmt keine Änderungen vor. Erst nach geprüftem Backup und Kontrolle der angezeigten Aktionen wäre die additive Migration mit folgender ausdrücklicher Bestätigung auszuführen:
+4. Die angezeigten Änderungen prüfen. Erst nach geprüftem Backup die additive Migration ausdrücklich bestätigen:
 
 ```bash
 python migration_kundenkonto.py --apply --backup-confirmed
 ```
 
-Anschließend die Backend-Dateien bereitstellen und den Dienst neu starten. Dieser Schritt ist noch nicht erfolgt.
+5. Erst danach die aktualisierte `main.py` übertragen und den Backend-Dienst neu starten.
+6. Das Frontend erst veröffentlichen, wenn die API-Prüfungen erfolgreich waren.
+
+Dieser Ablauf ist nur dokumentiert. Er wurde nicht auf Uberspace ausgeführt und benötigt vor Live-Umsetzung eine gesonderte Freigabe.
 
 ## 4. Brevo-Konfiguration
 
