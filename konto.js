@@ -114,6 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!data.access_token) throw new Error("Das Backend hat kein Anmeldetoken geliefert.");
       localStorage.setItem(TOKEN_KEY, data.access_token);
       await ladeKonto();
+      window.dispatchEvent(new CustomEvent("bw-kunden-auth-changed"));
       meldung(t("loggedIn"));
     } catch (error) { meldung(error.message, true); }
   });
@@ -155,6 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("logoutButton").addEventListener("click", () => {
     localStorage.removeItem(TOKEN_KEY);
     showLoggedIn(false);
+    window.dispatchEvent(new CustomEvent("bw-kunden-auth-changed"));
     meldung(t("loggedOut"));
   });
 
