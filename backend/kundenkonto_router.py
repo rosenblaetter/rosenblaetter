@@ -253,6 +253,14 @@ def eigene_bestellungen(
                 "bestellstatus": bestellung.bestellstatus,
                 "zahlungsstatus": bestellung.zahlungsstatus,
                 "gesamtbetrag": bestellung.gesamtbetrag,
+                "positionen": [
+                    {
+                        "produktname": position.produktname,
+                        "einzelpreis": position.einzelpreis,
+                        "menge": position.menge,
+                    }
+                    for position in bestellung.positionen
+                ],
             }
             for bestellung in bestellungen
         ]
