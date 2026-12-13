@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Bestellung, Kunde
+from models import Bestellung, Kunde, Produkt
 
 load_dotenv()
 
@@ -258,6 +258,11 @@ def eigene_bestellungen(
                         "produktname": position.produktname,
                         "einzelpreis": position.einzelpreis,
                         "menge": position.menge,
+                        "bild_url": (
+                            db.query(Produkt.bild_url)
+                            .filter(Produkt.id == position.produkt_id)
+                            .scalar()
+                        ),
                     }
                     for position in bestellung.positionen
                 ],
