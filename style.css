@@ -1036,3 +1036,23 @@ img { display: block; max-width: 100%; }
 .paypal-sandbox-hinweis p {
     margin: 0;
 }
+
+/* Kundenkonto */
+.account-section { max-width: 1180px; margin: auto; min-height: 65vh; }
+.account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px; align-items: start; margin-top: 25px; }
+.account-grid[hidden], #kontoBereich[hidden] { display: none !important; }
+.account-message { min-height: 0; margin: 15px 0; padding: 0; }
+.account-message:not(:empty) { padding: 13px 16px; border-radius: 7px; background: #edf4ef; color: #174b3b; }
+.account-message.is-error { background: #fff0ed; color: #8b3026; }
+.account-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 25px 0; }
+.account-toolbar h3 { font: 600 26px var(--serif); color: var(--green); margin: 0; }
+.account-logout { border: 1px solid var(--gold); border-radius: 5px; background: white; color: var(--green); padding: 11px 18px; cursor: pointer; font: inherit; }
+.account-orders { margin-top: 25px; }
+.account-order { display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 15px; align-items: center; padding: 15px 0; border-bottom: 1px solid #e8e4d9; }
+.account-order small { color: var(--muted); }
+.account-hint { color: var(--muted); font-size: 12px; line-height: 1.6; }
+@media (max-width: 700px) {
+  .account-grid { grid-template-columns: 1fr; }
+  .account-order { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .account-toolbar { align-items: flex-start; }
+}
