@@ -1180,3 +1180,53 @@ img { display: block; max-width: 100%; }
     .nav-account-copy { max-width: none; }
     .nav-account-copy strong { max-width: 100%; }
 }
+
+
+/* Kundenkonto-Link in den kompakten Warenkorb- und Kassen-Headern */
+.account-only-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: auto;
+}
+.account-only-nav > a {
+    padding: 9px 12px;
+}
+@media (max-width: 850px) {
+    .site-header .account-only-nav {
+        display: flex;
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        width: auto;
+        padding: 0;
+        margin-left: auto;
+        background: transparent;
+        box-shadow: none;
+    }
+    .site-header .account-only-nav > a {
+        padding: 8px 10px;
+        border: 0;
+    }
+    .site-header .account-only-nav .nav-account {
+        width: auto;
+    }
+    .site-header .account-only-nav .nav-account-guest,
+    .site-header .account-only-nav .nav-account-button {
+        width: auto;
+        min-height: 40px;
+        padding: 6px 9px;
+    }
+    .site-header .account-only-nav .nav-account-copy {
+        max-width: 115px;
+    }
+    .site-header .account-only-nav .nav-account-copy strong {
+        max-width: 115px;
+    }
+    .site-header .account-only-nav .nav-account-menu {
+        position: absolute;
+        width: 225px;
+        margin-top: 0;
+        box-shadow: 0 12px 30px #172b201f;
+    }
+}
