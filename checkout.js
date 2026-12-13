@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const API_URL = "https://casalivr.uber.space/blumenwelt-api";
     const WARENKORB_KEY = "blumenwelt_warenkorb";
     const PENDING_ORDER_KEY = "bw_paypal_bestellnummer";
+    const KUNDEN_TOKEN_KEY = "bw_kunden_token";
 
     const email = document.getElementById("email");
     const telefon = document.getElementById("telefon");
@@ -17,7 +18,47 @@ document.addEventListener("DOMContentLoaded", async () => {
     // HILFSFUNKTION: API-ANTWORT AUSLESEN
     // ========================================
 
-    async function leseAntwort(antwort, fehlermeldung) {
+        // Kundenprofil optional in den Checkout übernehmen.
+    async function ladeKundenprofilFuerCheckout() {
+        const kundenToken = localStorage.getItem(KUNDEN_TOKEN_KEY);
+        if (!kundenToken) return;
+
+        try {
+            const antwort = await fetch(`${API_URL}/kunden/me`, {
+                headers: {
+                    "Accept": "application/json",
+                    "Authorization": "Bearer " + kundenToken
+                }
+            });
+            if (!antwort.ok) return;
+
+            const daten = await antwort.json();
+            const kunde = daten.kunde || daten;
+            const felder = {
+                kundenname: kunde.kundenname || kunde.name,
+                email: kunde.email,
+                telefon: kunde.telefon,
+                strasse: kunde.strasse,
+                plz: kunde.plz,
+                stadt: kunde.stadt
+            };
+
+            Object.entries(felder).forEach(([id, wert]) => {
+                const feld = document.getElementById(id);
+                if (feld && !feld.value.trim() && wert) feld.value = wert;
+            });
+
+            const hinweis = document.createElement("p");
+            hinweis.className = "checkout-required";
+            hinweis.textContent = "Ihre gespeicherten Kontaktdaten wurden übernommen. Sie können diese Bestellung bei Bedarf ändern.";
+            formular.prepend(hinweis);
+        } catch (fehler) {
+            // Kundenkonto ist freiwillig: Ein Profilfehler blockiert den Gast-Checkout nicht.
+            console.warn("Kundenprofil konnte nicht geladen werden:", fehler);
+        }
+    }
+
+async function leseAntwort(antwort, fehlermeldung) {
         let daten = {};
 
         try {
@@ -334,6 +375,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     // ========================================
     // PRÜFEN, OB KUNDE VON PAYPAL ZURÜCKKOMMT
     // ========================================
+
+    await ladeKundenprofilFuerCheckout();
 
     await verarbeitePayPalRueckkehr();
 });
