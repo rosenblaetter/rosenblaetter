@@ -1518,3 +1518,50 @@ img { display: block; max-width: 100%; }
         white-space: normal;
     }
 }
+
+
+/* Passwort vergessen / zurücksetzen */
+.account-forgot-password {
+  margin: 14px 0 0;
+  text-align: right;
+  font-size: 0.94rem;
+}
+.account-forgot-password a {
+  color: #1a4d46;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.account-forgot-password a:hover {
+  color: #b38335;
+}
+.password-reset-section {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.password-reset-card {
+  max-width: 560px;
+  margin: 28px auto 0;
+}
+.password-reset-card h3 {
+  margin-top: 0;
+}
+.password-reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+.password-reset-back {
+  color: #1a4d46;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.password-reset-note {
+  color: #666;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}

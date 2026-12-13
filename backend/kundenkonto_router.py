@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Bestellung, Kunde, Produkt
+from models import Bestellung, Kunde, PasswortResetToken, Produkt
 
 load_dotenv()
 
@@ -65,6 +65,15 @@ class EmailAenderungDaten(BaseModel):
 
 class EmailBestaetigungDaten(BaseModel):
     token: str = Field(min_length=20, max_length=200)
+
+
+class PasswortVergessenDaten(BaseModel):
+    email: str = Field(min_length=5, max_length=200)
+
+
+class PasswortZuruecksetzenDaten(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    passwort: str = Field(min_length=8, max_length=128)
 
 
 def _email_normalisieren(email: str) -> str:
@@ -171,6 +180,151 @@ def _brevo_email_senden(empfaenger: str, betreff: str, html_inhalt: str) -> None
         raise RuntimeError(
             f"Brevo konnte die E-Mail nicht senden (HTTP {exc.code})."
         ) from exc
+
+
+@router.post("/passwort-vergessen")
+def passwort_vergessen(daten: PasswortVergessenDaten, db: Session = Depends(get_db)):
+    """
+    Gibt immer dieselbe Antwort zurück, damit nicht erkennbar ist,
+    ob eine E-Mail-Adresse zu einem Kundenkonto gehört.
+    Pro Kundenkonto werden höchstens drei Anfragen pro Stunde versendet.
+    """
+    email = _email_normalisieren(daten.email)
+    allgemeine_antwort = {
+        "nachricht": (
+            "Wenn ein Kundenkonto zu dieser E-Mail-Adresse existiert, "
+            "erhalten Sie in Kürze eine E-Mail mit einem Link zum Zurücksetzen "
+            "des Passworts."
+        )
+    }
+
+    kunde = db.query(Kunde).filter(Kunde.email == email).first()
+    if not kunde or not kunde.aktiv:
+        return allgemeine_antwort
+
+    jetzt = datetime.utcnow()
+    anfragen = (
+        db.query(PasswortResetToken)
+        .filter(
+            PasswortResetToken.kunde_id == kunde.id,
+            PasswortResetToken.erstellt_am >= jetzt - timedelta(hours=1),
+        )
+        .count()
+    )
+    if anfragen >= 3:
+        return allgemeine_antwort
+
+    # Vorherige, noch offene Links werden ungültig.
+    db.query(PasswortResetToken).filter(
+        PasswortResetToken.kunde_id == kunde.id,
+        PasswortResetToken.verwendet_am.is_(None),
+    ).update(
+        {PasswortResetToken.verwendet_am: jetzt},
+        synchronize_session=False,
+    )
+
+    raw_token = secrets.token_urlsafe(32)
+    reset_token = PasswortResetToken(
+        kunde_id=kunde.id,
+        token_hash=hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+        gueltig_bis=jetzt + timedelta(minutes=30),
+    )
+    db.add(reset_token)
+    db.commit()
+
+    basis_url = os.getenv(
+        "PASSWORT_RESET_URL",
+        "https://rosenblaetter.github.io/rosenblaetter/passwort-zuruecksetzen.html",
+    )
+    link = f"{basis_url}?token={raw_token}"
+    sicherer_name = html.escape(kunde.vorname or "Kunde")
+    html_inhalt = (
+        "<div style='font-family:Arial,sans-serif;color:#333;max-width:620px;margin:auto'>"
+        "<h2 style='color:#1A4D46'>ROSEN &amp; BLÄTTER</h2>"
+        f"<p>Hallo {sicherer_name},</p>"
+        "<p>Sie haben angefordert, das Passwort für Ihr Kundenkonto zurückzusetzen.</p>"
+        "<p>Über den folgenden Link können Sie innerhalb von 30 Minuten ein neues Passwort festlegen:</p>"
+        f"<p><a href=\"{html.escape(link, quote=True)}\" "
+        "style='display:inline-block;padding:12px 20px;background:#1A4D46;color:#fff;"
+        "text-decoration:none;border-radius:6px'>Neues Passwort festlegen</a></p>"
+        "<p>Der Link kann nur einmal verwendet werden. Wenn Sie diese Anfrage nicht "
+        "gestellt haben, können Sie diese E-Mail ignorieren.</p>"
+        "<p>Ihr Team von ROSEN &amp; BLÄTTER</p></div>"
+    )
+    try:
+        _brevo_email_senden(
+            kunde.email,
+            "Passwort zurücksetzen – ROSEN & BLÄTTER",
+            html_inhalt,
+        )
+    except Exception:
+        reset_token.verwendet_am = datetime.utcnow()
+        db.commit()
+        # Keine Information über den Kontostatus oder den Mailversand preisgeben.
+        return allgemeine_antwort
+
+    return allgemeine_antwort
+
+
+@router.post("/passwort-zuruecksetzen")
+def passwort_zuruecksetzen(
+    daten: PasswortZuruecksetzenDaten,
+    db: Session = Depends(get_db),
+):
+    if len(daten.passwort.encode("utf-8")) > 72:
+        raise HTTPException(
+            status_code=422,
+            detail="Das Passwort darf höchstens 72 UTF-8-Bytes lang sein.",
+        )
+
+    token_hash = hashlib.sha256(daten.token.encode("utf-8")).hexdigest()
+    jetzt = datetime.utcnow()
+    reset_token = (
+        db.query(PasswortResetToken)
+        .filter(PasswortResetToken.token_hash == token_hash)
+        .with_for_update()
+        .first()
+    )
+    if (
+        not reset_token
+        or reset_token.verwendet_am is not None
+        or reset_token.gueltig_bis <= jetzt
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Der Link ist ungültig oder abgelaufen. Bitte fordern Sie einen neuen Link an.",
+        )
+
+    kunde = db.get(Kunde, reset_token.kunde_id)
+    if not kunde or not kunde.aktiv:
+        raise HTTPException(
+            status_code=400,
+            detail="Der Link ist ungültig oder abgelaufen. Bitte fordern Sie einen neuen Link an.",
+        )
+
+    kunde.passwort_hash = bcrypt.hashpw(
+        daten.passwort.encode("utf-8"),
+        bcrypt.gensalt(),
+    ).decode("utf-8")
+    reset_token.verwendet_am = jetzt
+
+    # Alle weiteren Reset-Links dieses Kontos ebenfalls ungültig machen.
+    db.query(PasswortResetToken).filter(
+        PasswortResetToken.kunde_id == kunde.id,
+        PasswortResetToken.id != reset_token.id,
+        PasswortResetToken.verwendet_am.is_(None),
+    ).update(
+        {PasswortResetToken.verwendet_am: jetzt},
+        synchronize_session=False,
+    )
+    db.commit()
+
+    return {
+        "nachricht": (
+            "Ihr Passwort wurde erfolgreich geändert. "
+            "Sie können sich jetzt mit dem neuen Passwort anmelden."
+        )
+    }
 
 
 @router.post("/registrieren", status_code=status.HTTP_201_CREATED)

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092d24">
+  <meta name="description" content="Passwort für Ihr Kundenkonto bei ROSEN & BLÄTTER zurücksetzen">
+  <meta name="referrer" content="no-referrer">
+  <title>Passwort zurücksetzen | ROSEN & BLÄTTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+  <div class="topline">ROSEN & BLÄTTER · ROSEN · BLUMEN · GESCHENKE</div>
+  <header class="site-header">
+    <a class="brand" href="index.html#top">
+      <span class="brand-mark">✿</span><span class="brand-name">ROSEN & BLÄTTER</span>
+      <span class="brand-sub">ROSEN · BLUMEN · GESCHENKE</span>
+    </a>
+    <nav class="main-nav" id="mainNav" aria-label="Kundenkonto">
+      <a href="konto.html" data-de="Mein Konto" data-tr="Hesabım" data-ru="Мой аккаунт">Mein Konto</a>
+      <select class="language-toggle" id="languageToggle" aria-label="Sprache auswählen">
+        <option value="de">🇩🇪 Deutsch</option><option value="tr">🇹🇷 Türkçe</option><option value="ru">🇷🇺 Русский</option>
+      </select>
+    </nav>
+  </header>
+
+  <main>
+    <section class="section account-section password-reset-section">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">ROSEN & BLÄTTER</div>
+          <h2 class="checkout-title" data-de="Passwort zurücksetzen" data-tr="Şifreyi sıfırla" data-ru="Сбросить пароль">Passwort zurücksetzen</h2>
+          <p id="resetIntro" data-de="Wir helfen Ihnen, wieder Zugang zu Ihrem Kundenkonto zu erhalten." data-tr="Müşteri hesabınıza yeniden erişmenize yardımcı olalım." data-ru="Мы поможем вам восстановить доступ к аккаунту.">Wir helfen Ihnen, wieder Zugang zu Ihrem Kundenkonto zu erhalten.</p>
+        </div>
+      </div>
+      <div id="resetMessage" class="account-message" role="status" aria-live="polite"></div>
+
+      <form id="resetRequestForm" class="checkout-form password-reset-card">
+        <h3 data-de="Passwort vergessen?" data-tr="Şifrenizi mi unuttunuz?" data-ru="Забыли пароль?">Passwort vergessen?</h3>
+        <p class="password-reset-note" data-de="Geben Sie die E-Mail-Adresse Ihres Kundenkontos ein. Wenn ein Konto existiert, senden wir Ihnen einen Link zum Zurücksetzen." data-tr="Müşteri hesabınızın e-posta adresini girin. Hesap mevcutsa sıfırlama bağlantısı göndeririz." data-ru="Введите адрес электронной почты вашего аккаунта. Если аккаунт существует, мы отправим ссылку для сброса пароля.">Geben Sie die E-Mail-Adresse Ihres Kundenkontos ein. Wenn ein Konto existiert, senden wir Ihnen einen Link zum Zurücksetzen.</p>
+        <div class="checkout-field">
+          <label for="resetEmail" data-de="E-Mail-Adresse" data-tr="E-posta adresi" data-ru="Адрес эл. почты">E-Mail-Adresse</label>
+          <input id="resetEmail" type="email" autocomplete="email" required maxlength="200">
+        </div>
+        <button class="checkout-submit" type="submit" data-de="Reset-Link anfordern" data-tr="Sıfırlama bağlantısı iste" data-ru="Сброс bağlantısı iste">Reset-Link anfordern</button>
+        <div class="password-reset-actions"><a class="password-reset-back" href="konto.html" data-de="Zurück zur Anmeldung" data-tr="Giriş sayfasına dön" data-ru="Вернуться ко входу">Zurück zur Anmeldung</a></div>
+      </form>
+
+      <form id="resetPasswordForm" class="checkout-form password-reset-card" hidden>
+        <h3 data-de="Neues Passwort festlegen" data-tr="Yeni şifre belirleyin" data-ru="Установить новый пароль">Neues Passwort festlegen</h3>
+        <p class="password-reset-note" data-de="Bitte wählen Sie ein neues Passwort mit mindestens 8 Zeichen." data-tr="Lütfen en az 8 karakterden oluşan yeni bir şifre seçin." data-ru="Выберите новый пароль длиной не менее 8 символов.">Bitte wählen Sie ein neues Passwort mit mindestens 8 Zeichen.</p>
+        <div class="checkout-field">
+          <label for="newPassword" data-de="Neues Passwort" data-tr="Yeni şifre" data-ru="Новый пароль">Neues Passwort</label>
+          <input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+        </div>
+        <div class="checkout-field">
+          <label for="confirmPassword" data-de="Neues Passwort wiederholen" data-tr="Yeni şifreyi tekrarlayın" data-ru="Повторите новый пароль">Neues Passwort wiederholen</label>
+          <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+        </div>
+        <button class="checkout-submit" type="submit" data-de="Passwort speichern" data-tr="Şifreyi kaydet" data-ru="Сохранить пароль">Passwort speichern</button>
+        <div class="password-reset-actions"><a class="password-reset-back" href="konto.html" data-de="Zurück zur Anmeldung" data-tr="Giriş sayfasına dön" data-ru="Вернуться ко входу">Zurück zur Anmeldung</a></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="footer-brand" href="index.html#top">ROSEN & BLÄTTER <span>✿</span></a>
+    <p>ROSEN · BLUMEN · GESCHENKE</p>
+    <p class="footer-admin-link"><a href="admin.html" data-de="Inhaber-Login" data-tr="İşletme sahibi girişi" data-ru="Вход владельца">Inhaber-Login</a></p>
+    <div class="footer-bottom"><span>© <span id="year"></span> ROSEN & BLÄTTER. Alle Rechte vorbehalten.</span><span>Mit Liebe gestaltet.</span></div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="passwort-zuruecksetzen.js"></script>
+</body>
+</html>
