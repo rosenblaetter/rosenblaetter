@@ -45,7 +45,7 @@
       <section id="kontoAuth" class="account-grid">
         <form id="loginForm" class="checkout-form">
           <h3 data-de="Anmelden" data-tr="Giriş yap" data-ru="Войти">Anmelden</h3>
-          <div class="checkout-field"><label for="loginEmail">E-Mail-Adresse</label><input id="loginEmail" type="email" autocomplete="email" required></div>
+          <div class="checkout-field"><label for="loginEmail" data-de="E-Mail-Adresse" data-tr="E-posta adresi" data-ru="Адрес эл. почты">E-Mail-Adresse</label><input id="loginEmail" type="email" autocomplete="email" required></div>
           <div class="checkout-field"><label for="loginPasswort" data-de="Passwort" data-tr="Şifre" data-ru="Пароль">Passwort</label><input id="loginPasswort" type="password" autocomplete="current-password" required></div>
           <button class="checkout-submit" type="submit" data-de="Anmelden" data-tr="Giriş yap" data-ru="Войти">Anmelden</button>
         </form>
@@ -53,7 +53,7 @@
         <form id="registerForm" class="checkout-form">
           <h3 data-de="Konto erstellen" data-tr="Hesap oluştur" data-ru="Создать аккаунт">Konto erstellen</h3>
           <div class="checkout-field"><label for="regName" data-de="Vor- und Nachname" data-tr="Ad ve soyad" data-ru="Имя и фамилия">Vor- und Nachname</label><input id="regName" autocomplete="name" required minlength="3" pattern=".*\s+.*" title="Bitte Vor- und Nachnamen eingeben"></div>
-          <div class="checkout-field"><label for="regEmail">E-Mail-Adresse</label><input id="regEmail" type="email" autocomplete="email" required></div>
+          <div class="checkout-field"><label for="regEmail" data-de="E-Mail-Adresse" data-tr="E-posta adresi" data-ru="Адрес эл. почты">E-Mail-Adresse</label><input id="regEmail" type="email" autocomplete="email" required></div>
           <div class="checkout-field"><label for="regTelefon" data-de="Telefonnummer" data-tr="Telefon" data-ru="Телефон">Telefonnummer</label><input id="regTelefon" type="tel" autocomplete="tel" required></div>
           <div class="checkout-field"><label for="regPasswort" data-de="Passwort (mindestens 8 Zeichen)" data-tr="Şifre (en az 8 karakter)" data-ru="Пароль (не менее 8 символов)">Passwort (mindestens 8 Zeichen)</label><input id="regPasswort" type="password" autocomplete="new-password" minlength="8" required></div>
           <button class="checkout-submit" type="submit" data-de="Kostenlos registrieren" data-tr="Ücretsiz kayıt ol" data-ru="Зарегистрироваться бесплатно">Kostenlos registrieren</button>
@@ -65,22 +65,22 @@
         <div class="account-grid">
           <form id="profilForm" class="checkout-form">
             <h3 data-de="Meine Daten" data-tr="Bilgilerim" data-ru="Мои данные">Meine Daten</h3>
-            <div class="checkout-field"><label for="profilName">Vor- und Nachname</label><input id="profilName" autocomplete="name" required pattern=".*\s+.*" title="Bitte Vor- und Nachnamen eingeben"></div>
-            <div class="checkout-field"><label for="profilTelefon">Telefonnummer</label><input id="profilTelefon" type="tel" autocomplete="tel"></div>
-            <div class="checkout-field"><label for="profilStrasse">Straße und Hausnummer</label><input id="profilStrasse" autocomplete="street-address"></div>
+            <div class="checkout-field"><label for="profilName" data-de="Vor- und Nachname" data-tr="Ad ve soyad" data-ru="Имя и фамилия">Vor- und Nachname</label><input id="profilName" autocomplete="name" required pattern=".*\s+.*" title="Bitte Vor- und Nachnamen eingeben"></div>
+            <div class="checkout-field"><label for="profilTelefon" data-de="Telefonnummer" data-tr="Telefon" data-ru="Телефон">Telefonnummer</label><input id="profilTelefon" type="tel" autocomplete="tel"></div>
+            <div class="checkout-field"><label for="profilStrasse" data-de="Straße und Hausnummer" data-tr="Cadde ve kapı numarası" data-ru="Улица и номер дома">Straße und Hausnummer</label><input id="profilStrasse" autocomplete="street-address"></div>
             <div class="checkout-row">
-              <div class="checkout-field"><label for="profilPlz">Postleitzahl</label><input id="profilPlz" autocomplete="postal-code" maxlength="5"></div>
-              <div class="checkout-field"><label for="profilStadt">Ort</label><input id="profilStadt" autocomplete="address-level2"></div>
+              <div class="checkout-field"><label for="profilPlz" data-de="Postleitzahl" data-tr="Posta kodu" data-ru="Почтовый индекс">Postleitzahl</label><input id="profilPlz" autocomplete="postal-code" maxlength="5"></div>
+              <div class="checkout-field"><label for="profilStadt" data-de="Ort" data-tr="Şehir" data-ru="Город">Ort</label><input id="profilStadt" autocomplete="address-level2"></div>
             </div>
-            <div class="checkout-field"><label for="profilEmail">Aktuelle E-Mail-Adresse</label><input id="profilEmail" type="email" disabled></div>
+            <div class="checkout-field"><label for="profilEmail" data-de="Aktuelle E-Mail-Adresse" data-tr="Mevcut e-posta adresi" data-ru="Текущий адрес эл. почты">Aktuelle E-Mail-Adresse</label><input id="profilEmail" type="email" disabled></div>
             <button class="checkout-submit" type="submit" data-de="Daten speichern" data-tr="Bilgileri kaydet" data-ru="Сохранить данные">Daten speichern</button>
           </form>
           <form id="emailForm" class="checkout-form">
             <h3 data-de="E-Mail-Adresse ändern" data-tr="E-posta adresini değiştir" data-ru="Изменить адрес эл. почты">E-Mail-Adresse ändern</h3>
             <p data-de="Die neue Adresse wird erst nach Bestätigung per E-Mail übernommen." data-tr="Yeni adres ancak e-posta onayından sonra etkinleştirilir." data-ru="Новый адрес будет изменён только после подтверждения по электронной почте.">Die neue Adresse wird erst nach Bestätigung per E-Mail übernommen.</p>
-            <div class="checkout-field"><label for="neueEmail">Neue E-Mail-Adresse</label><input id="neueEmail" type="email" required></div>
+            <div class="checkout-field"><label for="neueEmail" data-de="Neue E-Mail-Adresse" data-tr="Yeni e-posta adresi" data-ru="Новый адрес эл. почты">Neue E-Mail-Adresse</label><input id="neueEmail" type="email" required></div>
             <button class="checkout-submit" type="submit" data-de="Bestätigungslink anfordern" data-tr="Onay bağlantısı iste" data-ru="Запросить ссылку подтверждения">Bestätigungslink anfordern</button>
-            <p class="account-hint">Der Bestätigungslink wird an die neue E-Mail-Adresse gesendet.</p>
+            <p class="account-hint" data-de="Der Bestätigungslink wird an die neue E-Mail-Adresse gesendet." data-tr="Onay bağlantısı yeni e-posta adresinize gönderilir." data-ru="Ссылка подтверждения будет отправлена на новый адрес электронной почты.">Der Bestätigungslink wird an die neue E-Mail-Adresse gesendet.</p>
           </form>
         </div>
         <section class="checkout-form account-orders">
