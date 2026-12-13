@@ -456,12 +456,22 @@ if (yearElement) {
 // WARENKORB-ANZAHL SEITENÜBERGREIFEND AKTUALISIEREN
 // ========================================
 (() => {
-    const WARENKORB_KEY = "blumenwelt_warenkorb";
-
     function aktualisiereGlobaleWarenkorbAnzahl() {
         let warenkorb = [];
         try {
-            warenkorb = JSON.parse(localStorage.getItem(WARENKORB_KEY) || "[]");
+            const token = localStorage.getItem("bw_kunden_token");
+            let key = "blumenwelt_warenkorb_gast";
+            if (token) {
+                try {
+                    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+                    key = payload && payload.sub !== undefined
+                        ? "blumenwelt_warenkorb_kunde_" + String(payload.sub)
+                        : "blumenwelt_warenkorb_token_" + encodeURIComponent(token);
+                } catch {
+                    key = "blumenwelt_warenkorb_token_" + encodeURIComponent(token);
+                }
+            }
+            warenkorb = JSON.parse(localStorage.getItem(key) || "[]");
             if (!Array.isArray(warenkorb)) warenkorb = [];
         } catch {
             warenkorb = [];
@@ -477,15 +487,11 @@ if (yearElement) {
         });
     }
 
-    // Direkt beim Laden sowie nach Anmeldung und Warenkorbänderungen aktualisieren.
     aktualisiereGlobaleWarenkorbAnzahl();
     window.addEventListener("bw-kunden-auth-changed", aktualisiereGlobaleWarenkorbAnzahl);
     window.addEventListener("storage", (event) => {
-        if (!event.key || event.key === WARENKORB_KEY) {
-            aktualisiereGlobaleWarenkorbAnzahl();
-        }
+        if (!event.key || event.key.startsWith("blumenwelt_warenkorb_")) aktualisiereGlobaleWarenkorbAnzahl();
     });
     window.addEventListener("pageshow", aktualisiereGlobaleWarenkorbAnzahl);
     window.addEventListener("blumenwelt-warenkorb-geaendert", aktualisiereGlobaleWarenkorbAnzahl);
 })();
-
