@@ -85,7 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
       date.textContent = order.erstellt_am ? new Date(order.erstellt_am).toLocaleDateString(locale()) : "";
       const total = document.createElement("b");
       const amount = Number(order.gesamtbetrag || 0);
-      total.textContent = amount.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+      total.textContent = amount.toLocaleString(locale(), { style: "currency", currency: "EUR" });
       row.append(heading, status, date, total);
       host.append(row);
     });
