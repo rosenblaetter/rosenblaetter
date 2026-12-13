@@ -16,7 +16,7 @@ Dieser Vertrag gehört zum Branch `feature/kundenkonto-entwurf`. Er beschreibt d
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| POST | `/kunden/registrieren` | `kundenname`, `email`, `telefon`, `passwort` entgegennehmen; Konto erstellen, Passwort sicher hashen |
+| POST | `/kunden/registrieren` | `vorname`, `nachname`, `email`, `telefon`, `passwort` entgegennehmen; Konto erstellen, Passwort sicher hashen |
 | POST | `/kunden/login` | `email`, `passwort`; separates Kunden-JWT als `access_token` zurückgeben |
 | GET | `/kunden/me` | eigenes Kundenprofil liefern |
 | PATCH | `/kunden/me` | Name, Telefon, Straße, PLZ und Stadt ändern |
@@ -30,7 +30,7 @@ Dieser Vertrag gehört zum Branch `feature/kundenkonto-entwurf`. Er beschreibt d
 {
   "kunde": {
     "id": 123,
-    "kundenname": "Vorname Nachname",
+    "vorname": "Vorname",\n    "nachname": "Nachname",
     "email": "kunde@example.com",
     "telefon": "0123456789",
     "strasse": "Musterweg 1",
