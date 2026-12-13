@@ -1430,3 +1430,91 @@ img { display: block; max-width: 100%; }
         z-index: 1005;
     }
 }
+
+
+/* Checkout: Kundenkonto auf dem Handy mittig zwischen Logo und Warenkorb-Link */
+@media (max-width: 850px) {
+    .checkout-page .site-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        column-gap: 6px;
+        min-height: 76px;
+        padding: 8px 12px;
+    }
+    .checkout-page .site-header > .brand {
+        grid-column: 1;
+        min-width: 0;
+        grid-row: 1;
+        grid-template-columns: 24px minmax(0, 1fr);
+        column-gap: 5px;
+    }
+    .checkout-page .brand-mark {
+        font-size: 24px;
+    }
+    .checkout-page .brand-name {
+        font-size: clamp(11px, 3.2vw, 15px);
+        letter-spacing: .4px;
+        white-space: nowrap;
+    }
+    .checkout-page .brand-sub {
+        font-size: 7px;
+        letter-spacing: .3px;
+        white-space: nowrap;
+    }
+    .checkout-page .site-header > .account-only-nav {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: auto;
+        margin: 0;
+        padding: 0;
+    }
+    .checkout-page .account-only-nav .nav-account {
+        justify-content: center;
+    }
+    .checkout-page .account-only-nav .nav-account-guest,
+    .checkout-page .account-only-nav .nav-account-button {
+        min-width: 0;
+        padding: 3px 4px;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+    .checkout-page .account-only-nav .nav-account-icon {
+        width: 22px;
+        height: 22px;
+        font-size: 15px;
+    }
+    .checkout-page .account-only-nav .nav-account-guest > span:last-child,
+    .checkout-page .account-only-nav .nav-account-copy strong {
+        max-width: 82px;
+        font-size: 9px;
+        text-align: center;
+        white-space: normal;
+    }
+    .checkout-page .account-only-nav .nav-account-copy {
+        max-width: 82px;
+        text-align: center;
+    }
+    .checkout-page .account-only-nav .nav-account-copy small,
+    .checkout-page .account-only-nav .nav-account-chevron,
+    .checkout-page .account-only-nav .nav-cart {
+        display: none;
+    }
+    .checkout-page .site-header > .text-link {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        max-width: 100%;
+        margin: 0;
+        padding: 5px 0;
+        border: 0;
+        font-size: 9px;
+        line-height: 1.25;
+        text-align: right;
+        white-space: normal;
+    }
+}
