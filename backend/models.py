@@ -74,7 +74,7 @@ class Kunde(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     vorname: Mapped[str] = mapped_column(String(100), nullable=False)
     nachname: Mapped[str] = mapped_column(String(100), nullable=False)
-    email: Mapped[str] = mapped_column(String(320), unique=True, index=True, nullable=False)
+    email: Mapped[str] = mapped_column(String(200), unique=True, index=True, nullable=False)
     passwort_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     telefon: Mapped[str | None] = mapped_column(String(40), nullable=True)
     strasse: Mapped[str | None] = mapped_column(String(200), nullable=True)
@@ -89,7 +89,7 @@ class Kunde(Base):
         String(64), unique=True, nullable=True
     )
     email_aenderung_neu: Mapped[str | None] = mapped_column(
-        String(320), nullable=True
+        String(200), nullable=True
     )
     email_aenderung_gueltig_bis: Mapped[datetime | None] = mapped_column(
         DateTime, nullable=True
