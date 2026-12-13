@@ -326,3 +326,128 @@ const yearElement = document.getElementById("year");
 if (yearElement) {
     yearElement.textContent = new Date().getFullYear();
 }
+
+
+// ========================================
+// KUNDENKONTO-NAVIGATION
+// ========================================
+(() => {
+    const TOKEN_KEY = "bw_kunden_token";
+    const API_URL = "https://casalivr.uber.space/blumenwelt-api";
+    const nav = document.getElementById("mainNav");
+    if (!nav) return;
+
+    const accountLink = nav.querySelector('a[href="konto.html"]');
+    if (!accountLink) return;
+
+    const labels = {
+        de: { account: "Mein Konto", welcome: "Willkommen", profile: "Mein Konto", orders: "Meine Bestellungen", data: "Meine Daten", logout: "Abmelden" },
+        tr: { account: "Hesabım", welcome: "Hoş geldiniz", profile: "Hesabım", orders: "Siparişlerim", data: "Bilgilerim", logout: "Çıkış yap" },
+        ru: { account: "Мой аккаунт", welcome: "Добро пожаловать", profile: "Мой аккаунт", orders: "Мои заказы", data: "Мои данные", logout: "Выйти" }
+    };
+    const currentLanguage = () => localStorage.getItem("blumenwelt-language") || "de";
+    const t = () => labels[currentLanguage()] || labels.de;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "nav-account";
+    wrapper.id = "navAccount";
+    accountLink.replaceWith(wrapper);
+
+    let menuOpen = false;
+    function closeMenu() {
+        menuOpen = false;
+        wrapper.classList.remove("is-open");
+        const button = wrapper.querySelector(".nav-account-button");
+        if (button) button.setAttribute("aria-expanded", "false");
+    }
+
+    function render(name) {
+        const words = t();
+        wrapper.replaceChildren();
+        if (!name) {
+            const link = document.createElement("a");
+            link.className = "nav-account-guest";
+            link.href = "konto.html";
+            link.innerHTML = '<span class="nav-account-icon" aria-hidden="true">♙</span><span>' + words.account + '</span>';
+            wrapper.append(link);
+            return;
+        }
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "nav-account-button";
+        button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-haspopup", "true");
+        button.innerHTML = '<span class="nav-account-icon" aria-hidden="true">♙</span><span class="nav-account-copy"><small>' + words.welcome + '</small><strong></strong></span><span class="nav-account-chevron" aria-hidden="true">⌄</span>';
+        button.querySelector("strong").textContent = name;
+        button.addEventListener("click", () => {
+            menuOpen = !menuOpen;
+            wrapper.classList.toggle("is-open", menuOpen);
+            button.setAttribute("aria-expanded", String(menuOpen));
+        });
+
+        const menu = document.createElement("div");
+        menu.className = "nav-account-menu";
+        const links = [
+            ["konto.html", words.profile, "♙"],
+            ["konto.html#meineBestellungen", words.orders, "▤"],
+            ["konto.html#profilForm", words.data, "⚙"]
+        ];
+        links.forEach(([href, label, icon]) => {
+            const a = document.createElement("a");
+            a.href = href;
+            a.innerHTML = '<span aria-hidden="true">' + icon + '</span><span></span>';
+            a.lastElementChild.textContent = label;
+            a.addEventListener("click", closeMenu);
+            menu.append(a);
+        });
+        const separator = document.createElement("div");
+        separator.className = "nav-account-separator";
+        const logout = document.createElement("button");
+        logout.type = "button";
+        logout.className = "nav-account-logout";
+        logout.innerHTML = '<span aria-hidden="true">↪</span><span></span>';
+        logout.lastElementChild.textContent = words.logout;
+        logout.addEventListener("click", () => {
+            localStorage.removeItem(TOKEN_KEY);
+            closeMenu();
+            render("");
+            window.dispatchEvent(new CustomEvent("bw-kunden-auth-changed"));
+            window.location.href = "konto.html";
+        });
+        menu.append(separator, logout);
+        wrapper.append(button, menu);
+    }
+
+    async function refresh() {
+        const token = localStorage.getItem(TOKEN_KEY);
+        if (!token) {
+            render("");
+            return;
+        }
+        try {
+            const response = await fetch(API_URL + "/kunden/me", {
+                headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+            });
+            if (!response.ok) throw new Error("Kundenkonto nicht verfügbar");
+            const data = await response.json();
+            const customer = data.kunde || data;
+            const name = customer.kundenname || customer.name || [customer.vorname, customer.nachname].filter(Boolean).join(" ");
+            render(name || t().account);
+        } catch {
+            render("");
+        }
+    }
+
+    window.addEventListener("bw-kunden-auth-changed", refresh);
+    window.addEventListener("storage", event => {
+        if (event.key === TOKEN_KEY) refresh();
+    });
+    document.addEventListener("click", event => {
+        if (!wrapper.contains(event.target)) closeMenu();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeMenu();
+    });
+    refresh();
+})();
