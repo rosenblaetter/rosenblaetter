@@ -10,9 +10,11 @@ import html
 import os
 import re
 import secrets
+import json
+import urllib.error
+import urllib.request
 
 import bcrypt
-import requests
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -138,35 +140,55 @@ def optionaler_kunde_id(token: str | None, db: Session) -> int | None:
 
 def _brevo_email_senden(empfaenger: str, betreff: str, html_inhalt: str) -> None:
     api_key = os.getenv("BREVO_API_KEY")
-    sender_email = os.getenv("BREVO_SENDER_EMAIL")
+    # Entspricht dem bereits im bestehenden main.py verwendeten Brevo-Absender.
+    sender_email = os.getenv("BREVO_SENDER_EMAIL", "mani8klein1@gmail.com")
     sender_name = os.getenv("BREVO_SENDER_NAME", "ROSEN & BLÄTTER")
     if not api_key or not sender_email:
         raise RuntimeError("Brevo-Absender oder API-Schlüssel ist nicht konfiguriert.")
-    response = requests.post(
+    payload = {
+        "sender": {"name": sender_name, "email": sender_email},
+        "to": [{"email": empfaenger}],
+        "subject": betreff,
+        "htmlContent": html_inhalt,
+    }
+    request = urllib.request.Request(
         "https://api.brevo.com/v3/smtp/email",
-        headers={"accept": "application/json", "api-key": api_key, "content-type": "application/json"},
-        json={
-            "sender": {"name": sender_name, "email": sender_email},
-            "to": [{"email": empfaenger}],
-            "subject": betreff,
-            "htmlContent": html_inhalt,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "accept": "application/json",
+            "api-key": api_key,
+            "content-type": "application/json",
         },
-        timeout=20,
+        method="POST",
     )
-    if not response.ok:
-        raise RuntimeError(f"Brevo konnte die E-Mail nicht senden (HTTP {response.status_code}).")
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            if response.status not in (200, 201, 202):
+                raise RuntimeError(
+                    f"Brevo konnte die E-Mail nicht senden (HTTP {response.status})."
+                )
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(
+            f"Brevo konnte die E-Mail nicht senden (HTTP {exc.code})."
+        ) from exc
 
 
 @router.post("/registrieren", status_code=status.HTTP_201_CREATED)
 def kunde_registrieren(daten: RegistrierungDaten, db: Session = Depends(get_db)):
+    vorname = daten.vorname.strip()
+    nachname = daten.nachname.strip()
+    if not vorname or not nachname:
+        raise HTTPException(status_code=422, detail="Bitte Vor- und Nachnamen eingeben.")
+    if len(daten.passwort.encode("utf-8")) > 72:
+        raise HTTPException(status_code=422, detail="Das Passwort darf höchstens 72 UTF-8-Bytes lang sein.")
     email = _email_normalisieren(daten.email)
     vorhanden = db.query(Kunde).filter(Kunde.email == email).first()
     if vorhanden:
         raise HTTPException(status_code=409, detail="Mit dieser E-Mail-Adresse besteht bereits ein Konto.")
 
     kunde = Kunde(
-        vorname=daten.vorname.strip(),
-        nachname=daten.nachname.strip(),
+        vorname=vorname,
+        nachname=nachname,
         email=email,
         passwort_hash=bcrypt.hashpw(daten.passwort.encode("utf-8"), bcrypt.gensalt()).decode("utf-8"),
         telefon=(daten.telefon or "").strip() or None,
