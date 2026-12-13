@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const heading = document.createElement("strong");
       heading.textContent = "Bestellung " + (order.bestellnummer || "");
       const status = document.createElement("span");
-      status.textContent = order.zahlungsstatus || order.status || "eingegangen";
+      status.textContent = order.bestellstatus || order.status || order.zahlungsstatus || "eingegangen";
       const date = document.createElement("small");
       date.textContent = order.erstellt_am ? new Date(order.erstellt_am).toLocaleDateString() : "";
       const total = document.createElement("b");
@@ -112,18 +112,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const emailToken = new URLSearchParams(window.location.search).get("email_token");
   if (emailToken) {
+    showLoggedIn(false);
     api("/kunden/email-aenderung/bestaetigen", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token: emailToken })
     }).then(() => {
-      meldung("Ihre neue E-Mail-Adresse wurde bestätigt. Bitte melden Sie sich erneut an.");
       localStorage.removeItem(TOKEN_KEY);
       window.history.replaceState({}, document.title, window.location.pathname);
+      meldung("Ihre neue E-Mail-Adresse wurde bestätigt. Bitte melden Sie sich erneut an.");
     }).catch(error => meldung(error.message, true));
-  }
-
-  if (token()) {
+  } else if (token()) {
     ladeKonto().catch(error => {
       localStorage.removeItem(TOKEN_KEY);
       showLoggedIn(false);
