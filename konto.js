@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const imageBox=document.createElement("div");imageBox.className="account-order-product-image";
           if(image){
             const img=document.createElement("img");
-            img.src=/^https?:\\/\\//i.test(image)?image:API_URL+(image.startsWith("/")?image:"/"+image);
+            img.src=/^https?:\/\//i.test(image)?image:API_URL+(image.startsWith("/")?image:"/"+image);
             img.alt=name;img.loading="lazy";
             img.addEventListener("error",()=>{imageBox.textContent=t("imageMissing");imageBox.classList.add("is-empty");});
             imageBox.append(img);
