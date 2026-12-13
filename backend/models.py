@@ -68,6 +68,38 @@ class Produkt(Base):
     )
 
 
+class Kunde(Base):
+    __tablename__ = "kunden"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    vorname: Mapped[str] = mapped_column(String(100), nullable=False)
+    nachname: Mapped[str] = mapped_column(String(100), nullable=False)
+    email: Mapped[str] = mapped_column(String(320), unique=True, index=True, nullable=False)
+    passwort_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    telefon: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    strasse: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    plz: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    stadt: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    aktiv: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    erstellt_am: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.current_timestamp()
+    )
+
+    email_aenderung_token_hash: Mapped[str | None] = mapped_column(
+        String(64), unique=True, nullable=True
+    )
+    email_aenderung_neu: Mapped[str | None] = mapped_column(
+        String(320), nullable=True
+    )
+    email_aenderung_gueltig_bis: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
+    )
+
+    bestellungen: Mapped[list["Bestellung"]] = relationship(
+        back_populates="kunde"
+    )
+
+
 class Bestellung(Base):
     __tablename__ = "bestellungen"
 
@@ -75,6 +107,14 @@ class Bestellung(Base):
         Integer,
         primary_key=True,
         index=True
+    )
+
+    kunde_id: Mapped[int | None] = mapped_column(
+        ForeignKey("kunden.id"), nullable=True, index=True
+    )
+
+    kunde: Mapped[Kunde | None] = relationship(
+        back_populates="bestellungen"
     )
 
     bestellnummer: Mapped[str] = mapped_column(
