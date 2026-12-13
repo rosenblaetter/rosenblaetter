@@ -46,7 +46,7 @@ class RegistrierungDaten(BaseModel):
 
 
 class LoginDaten(BaseModel):
-    email: str = Field(min_length=5, max_length=320)
+    email: str = Field(min_length=5, max_length=200)
     passwort: str = Field(min_length=1, max_length=128)
 
 
