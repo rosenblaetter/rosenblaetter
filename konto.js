@@ -24,6 +24,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   function token(){return localStorage.getItem(TOKEN_KEY);}
+  function clearLoginFields(){
+    const form=$("loginForm");
+    if(form) form.reset();
+    if($("loginEmail")) $("loginEmail").value="";
+    if($("loginPasswort")) $("loginPasswort").value="";
+  }
   async function api(path,options={}) {
     const headers={"Accept":"application/json",...(options.headers||{})};
     if(token()) headers.Authorization="Bearer "+token();
@@ -174,7 +180,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }catch(error){meldung(error.message,true);}
   });
   $("logoutButton").addEventListener("click",()=>{
-    localStorage.removeItem(TOKEN_KEY);showLoggedIn(false);
+    localStorage.removeItem(TOKEN_KEY);
+    clearLoginFields();
+    showLoggedIn(false);
     window.dispatchEvent(new CustomEvent("bw-kunden-auth-changed"));meldung(t("loggedOut"));
   });
   const languageToggle=$("languageToggle");
@@ -190,5 +198,13 @@ document.addEventListener("DOMContentLoaded", () => {
       .catch(error=>meldung(error.message,true));
   }else if(token()){
     ladeKonto().catch(error=>{localStorage.removeItem(TOKEN_KEY);showLoggedIn(false);meldung("Bitte melden Sie sich erneut an. "+error.message,true);});
-  }else showLoggedIn(false);
+  }else {
+    clearLoginFields();
+    showLoggedIn(false);
+  }
+
+  // Beim Zurückkehren zur Kontoseite ohne aktive Anmeldung keine alten Formularwerte anzeigen.
+  window.addEventListener("pageshow",()=>{
+    if(!token()) clearLoginFields();
+  });
 });
