@@ -371,6 +371,7 @@ if (yearElement) {
         render(currentName, currentFirstName);
     }
 
+    placeAccountNavigation();
     window.addEventListener("resize", placeAccountNavigation);
 
     let menuOpen = false;
@@ -409,7 +410,7 @@ if (yearElement) {
             const row = document.createElement("div");
             row.className = "nav-account-mobile-greeting";
             const greeting = document.createElement("span");
-            greeting.textContent = words.hello + " " + String(firstName || name).trim().split(/\\s+/)[0];
+            greeting.textContent = words.hello + " " + String(firstName || name).trim().split(" ")[0];
             const logoutMobile = document.createElement("button");
             logoutMobile.type = "button";
             logoutMobile.className = "nav-account-mobile-logout";
