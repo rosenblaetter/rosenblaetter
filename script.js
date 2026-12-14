@@ -341,9 +341,9 @@ if (yearElement) {
     if (!accountLink) return;
 
     const labels = {
-        de: { account: "Mein Konto", welcome: "Willkommen", profile: "Mein Konto", orders: "Meine Bestellungen", data: "Meine Daten", logout: "Abmelden" },
-        tr: { account: "Hesabım", welcome: "Hoş geldiniz", profile: "Hesabım", orders: "Siparişlerim", data: "Bilgilerim", logout: "Çıkış yap" },
-        ru: { account: "Мой аккаунт", welcome: "Добро пожаловать", profile: "Мой аккаунт", orders: "Мои заказы", data: "Мои данные", logout: "Выйти" }
+        de: { account: "Mein Konto", accountShort: "Konto", hello: "Hallo", welcome: "Willkommen", profile: "Mein Konto", orders: "Meine Bestellungen", data: "Meine Daten", logout: "Abmelden" },
+        tr: { account: "Hesabım", accountShort: "Hesap", hello: "Merhaba", welcome: "Hoş geldiniz", profile: "Hesabım", orders: "Siparişlerim", data: "Bilgilerim", logout: "Çıkış yap" },
+        ru: { account: "Мой аккаунт", accountShort: "Аккаунт", hello: "Привет", welcome: "Добро пожаловать", profile: "Мой аккаунт", orders: "Мои заказы", data: "Мои данные", logout: "Выйти" }
     };
     const currentLanguage = () => localStorage.getItem("blumenwelt-language") || "de";
     const t = () => labels[currentLanguage()] || labels.de;
@@ -353,31 +353,22 @@ if (yearElement) {
     wrapper.id = "navAccount";
     accountLink.replaceWith(wrapper);
 
-    // Auf kleinen Bildschirmen Warenkorb und Kundenkonto als vertikale Gruppe anzeigen.
+    // Auf dem Handy liegt der Kontobereich im Hamburger-Menü.
     const mobileCart = document.querySelector(".site-header .nav-cart-mobile");
-    const header = document.querySelector(".site-header");
     const menuButton = document.getElementById("menuToggle");
-    let mobileActions = null;
+    let currentName = "";
+    let currentFirstName = "";
 
     function placeAccountNavigation() {
-        if (!mobileCart || !header || !menuButton) return;
-
+        if (!mobileCart || !menuButton) return;
         if (window.matchMedia("(max-width: 850px)").matches) {
-            if (!mobileActions) {
-                mobileActions = document.createElement("div");
-                mobileActions.className = "mobile-header-actions";
-                mobileActions.id = "mobileHeaderActions";
-            }
-            if (mobileCart.parentElement !== mobileActions) mobileActions.append(mobileCart);
-            if (wrapper.parentElement !== mobileActions) mobileActions.append(wrapper);
-            if (mobileActions.parentElement !== header) header.insertBefore(mobileActions, menuButton);
+            wrapper.classList.add("nav-account-mobile");
+            nav.append(wrapper);
         } else {
-            if (mobileActions && mobileActions.parentElement) {
-                header.insertBefore(mobileCart, menuButton);
-                nav.insertBefore(wrapper, nav.querySelector(".nav-cart, .language-toggle"));
-                mobileActions.remove();
-            }
+            wrapper.classList.remove("nav-account-mobile");
+            nav.insertBefore(wrapper, nav.querySelector(".nav-cart, .language-toggle"));
         }
+        render(currentName, currentFirstName);
     }
 
     placeAccountNavigation();
@@ -391,9 +382,63 @@ if (yearElement) {
         if (button) button.setAttribute("aria-expanded", "false");
     }
 
-    function render(name) {
+    function closeMobileMenu() {
+        nav.classList.remove("open");
+        if (menuButton) {
+            menuButton.setAttribute("aria-expanded", "false");
+            menuButton.setAttribute("aria-label", "Menü öffnen");
+        }
+    }
+
+    function logOut() {
+        localStorage.removeItem(TOKEN_KEY);
+        closeMenu();
+        closeMobileMenu();
+        render("");
+        window.dispatchEvent(new CustomEvent("bw-kunden-auth-changed"));
+        window.location.href = "konto.html";
+    }
+
+    function render(name, firstName = name) {
         const words = t();
+        currentName = name || "";
+        currentFirstName = firstName || "";
         wrapper.replaceChildren();
+        const isMobileMenu = Boolean(menuButton && mobileCart && window.matchMedia("(max-width: 850px)").matches);
+
+        if (isMobileMenu && name) {
+            const row = document.createElement("div");
+            row.className = "nav-account-mobile-greeting";
+            const greeting = document.createElement("span");
+            greeting.textContent = words.hello + " " + String(firstName || name).trim().split(" ")[0];
+            const logoutMobile = document.createElement("button");
+            logoutMobile.type = "button";
+            logoutMobile.className = "nav-account-mobile-logout";
+            logoutMobile.textContent = words.logout;
+            logoutMobile.addEventListener("click", logOut);
+
+            const separatorMobile = document.createElement("div");
+            separatorMobile.className = "nav-account-mobile-separator";
+            const accountMobile = document.createElement("a");
+            accountMobile.className = "nav-account-mobile-link";
+            accountMobile.href = "konto.html";
+            accountMobile.innerHTML = '<span aria-hidden="true">♙</span><span>' + words.accountShort + '</span>';
+            accountMobile.addEventListener("click", closeMobileMenu);
+            wrapper.append(row, separatorMobile, accountMobile);
+            row.append(greeting, logoutMobile);
+            return;
+        }
+
+        if (isMobileMenu && !name) {
+            const guest = document.createElement("a");
+            guest.className = "nav-account-mobile-link";
+            guest.href = "konto.html";
+            guest.textContent = words.account;
+            guest.addEventListener("click", closeMobileMenu);
+            wrapper.append(guest);
+            return;
+        }
+
         if (!name) {
             const link = document.createElement("a");
             link.className = "nav-account-guest";
@@ -438,13 +483,7 @@ if (yearElement) {
         logout.className = "nav-account-logout";
         logout.innerHTML = '<span aria-hidden="true">↪</span><span></span>';
         logout.lastElementChild.textContent = words.logout;
-        logout.addEventListener("click", () => {
-            localStorage.removeItem(TOKEN_KEY);
-            closeMenu();
-            render("");
-            window.dispatchEvent(new CustomEvent("bw-kunden-auth-changed"));
-            window.location.href = "konto.html";
-        });
+        logout.addEventListener("click", logOut);
         menu.append(separator, logout);
         wrapper.append(button, menu);
     }
@@ -463,7 +502,8 @@ if (yearElement) {
             const data = await response.json();
             const customer = data.kunde || data;
             const name = customer.kundenname || customer.name || [customer.vorname, customer.nachname].filter(Boolean).join(" ");
-            render(name || t().account);
+            const firstName = customer.vorname || String(name || "").trim().split(/\\s+/)[0];
+            render(name || t().account, firstName || name || t().account);
         } catch {
             render("");
         }

@@ -1565,3 +1565,56 @@ img { display: block; max-width: 100%; }
   font-size: 0.92rem;
   line-height: 1.6;
 }
+
+
+/* Mobile: Kundenbereich am Ende des Hamburger-Menüs */
+@media (max-width: 850px) {
+    .main-nav .nav-account-mobile {
+        display: block;
+        width: 100%;
+        margin-top: 12px;
+        padding: 14px 5px 2px;
+        border-top: 1px solid rgba(215, 184, 107, .55);
+    }
+    .main-nav .nav-account-mobile-greeting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 2px 3px 12px;
+        color: var(--green);
+        font-size: 15px;
+        font-weight: 600;
+    }
+    .main-nav .nav-account-mobile-logout {
+        padding: 8px 13px;
+        border: 1px solid var(--gold);
+        border-radius: 4px;
+        background: transparent;
+        color: var(--green);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+    }
+    .main-nav .nav-account-mobile-separator {
+        height: 1px;
+        margin: 0 2px 7px;
+        background: #d7b86b;
+        opacity: .8;
+    }
+    .main-nav .nav-account-mobile-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 5px;
+        border: 0;
+        color: var(--green);
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .main-nav .nav-account-mobile-link span:first-child {
+        color: #b08d49;
+        font-size: 17px;
+    }
+}
