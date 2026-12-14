@@ -319,6 +319,33 @@ def passwort_zuruecksetzen(
     )
     db.commit()
 
+    # Sicherheitsbenachrichtigung nach erfolgreicher Speicherung versenden.
+    # Ein Mailfehler darf die bereits erfolgreiche Passwortänderung nicht rückgängig machen.
+    zeitpunkt = datetime.now().astimezone().strftime("%d.%m.%Y um %H:%M Uhr")
+    sicherer_vorname = html.escape(kunde.vorname or "Kunde")
+    bestaetigungs_mail = (
+        "<div style='font-family:Arial,sans-serif;line-height:1.6;color:#26352f'>"
+        "<h2 style='color:#1A4D46'>Passwort erfolgreich geändert</h2>"
+        f"<p>Hallo {sicherer_vorname},</p>"
+        "<p>das Passwort für Ihr Kundenkonto bei ROSEN &amp; BLÄTTER wurde "
+        "soeben erfolgreich geändert.</p>"
+        f"<p><strong>Datum und Uhrzeit:</strong> {zeitpunkt}</p>"
+        "<p>Wenn Sie diese Änderung nicht selbst vorgenommen haben, "
+        "kontaktieren Sie uns bitte umgehend und sichern Sie Ihr E-Mail-Konto.</p>"
+        "<p>Aus Sicherheitsgründen enthält diese E-Mail weder Ihr Passwort "
+        "noch einen Link zur Anmeldung.</p>"
+        "<p>Ihr Team von ROSEN &amp; BLÄTTER</p></div>"
+    )
+    try:
+        _brevo_email_senden(
+            kunde.email,
+            "Ihr Passwort wurde geändert – ROSEN & BLÄTTER",
+            bestaetigungs_mail,
+        )
+    except Exception as exc:
+        # Die Passwortänderung ist bereits gespeichert; Mailversand separat protokollieren.
+        print(f"Warnung: Passwortänderungs-Benachrichtigung konnte nicht versendet werden: {exc}")
+
     return {
         "nachricht": (
             "Ihr Passwort wurde erfolgreich geändert. "
