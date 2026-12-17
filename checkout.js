@@ -207,7 +207,7 @@ async function leseAntwort(antwort, fehlermeldung) {
             sessionStorage.removeItem(PENDING_ORDER_KEY);
 
             alert(
-                "Die PayPal-Zahlung wurde abgebrochen.\\n\\n" +
+                "Die PayPal-Zahlung wurde abgebrochen.\n\n" +
                 "Ihr Warenkorb bleibt erhalten. Sie können es erneut versuchen."
             );
 
@@ -222,7 +222,7 @@ async function leseAntwort(antwort, fehlermeldung) {
 
         if (!token) {
             alert(
-                "PayPal hat keine gültige Zahlungsreferenz zurückgegeben.\\n\\n" +
+                "PayPal hat keine gültige Zahlungsreferenz zurückgegeben.\n\n" +
                 "Bitte wenden Sie sich an ROSEN & BLÄTTER."
             );
             return;
@@ -279,7 +279,7 @@ async function leseAntwort(antwort, fehlermeldung) {
 
             alert(
                 fehler.message +
-                "\\n\\nDie Bestellung bleibt gespeichert. Bitte versuchen Sie es erneut " +
+                "\n\nDie Bestellung bleibt gespeichert. Bitte versuchen Sie es erneut " +
                 "oder wenden Sie sich an ROSEN & BLÄTTER."
             );
         }
