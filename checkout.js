@@ -204,6 +204,8 @@ async function leseAntwort(antwort, fehlermeldung) {
                 window.location.pathname + window.location.hash
             );
 
+            sessionStorage.removeItem(PENDING_ORDER_KEY);
+
             alert(
                 "Die PayPal-Zahlung wurde abgebrochen.\n\n" +
                 "Ihr Warenkorb bleibt erhalten. Sie können es erneut versuchen."
@@ -214,12 +216,13 @@ async function leseAntwort(antwort, fehlermeldung) {
 
         if (paypalStatus !== "success") return;
 
+        // Die PayPal-Order-ID kommt als "token" zurück.
+        // Das Backend ordnet sie der Shop-Bestellung zu.
         const token = url.searchParams.get("token");
-        const bestellnummer = sessionStorage.getItem(PENDING_ORDER_KEY);
 
-        if (!token || !bestellnummer) {
+        if (!token) {
             alert(
-                "Die PayPal-Rückkehr konnte nicht eindeutig zugeordnet werden.\n\n" +
+                "PayPal hat keine gültige Zahlungsreferenz zurückgegeben.\n\n" +
                 "Bitte wenden Sie sich an ROSEN & BLÄTTER."
             );
             return;
@@ -230,7 +233,7 @@ async function leseAntwort(antwort, fehlermeldung) {
 
         try {
             const antwort = await fetch(
-                `${API_URL}/bestellungen/${encodeURIComponent(bestellnummer)}/paypal/capture?token=${encodeURIComponent(token)}`,
+                `${API_URL}/paypal/rueckkehr?token=${encodeURIComponent(token)}`,
                 {
                     method: "POST",
                     headers: {
@@ -241,19 +244,18 @@ async function leseAntwort(antwort, fehlermeldung) {
 
             const daten = await leseAntwort(
                 antwort,
-                "Die PayPal-Zahlung konnte nicht bestätigt werden."
+                "Die PayPal-Zahlung konnte keiner Bestellung zugeordnet werden."
             );
 
             if (
                 daten.zahlungsstatus !== "bezahlt" ||
-                daten.bestellnummer !== bestellnummer
+                !daten.bestellnummer
             ) {
                 throw new Error(
                     "Die Zahlung wurde vom Backend nicht eindeutig bestätigt."
                 );
             }
 
-            // Bestelldaten für die Danke-Seite speichern
             sessionStorage.setItem(
                 "bw_letzte_bestellung",
                 JSON.stringify({
@@ -262,25 +264,23 @@ async function leseAntwort(antwort, fehlermeldung) {
                 })
             );
 
-            // Warenkorb erst nach bestätigter Zahlung löschen
             localStorage.removeItem(blumenweltWarenkorbSpeicherKey());
             window.dispatchEvent(new CustomEvent("blumenwelt-warenkorb-geaendert"));
             sessionStorage.removeItem(PENDING_ORDER_KEY);
 
-            // Zur Danke-Seite weiterleiten
             window.location.replace("danke.html");
             return;
 
         } catch (fehler) {
-            console.error("Fehler beim PayPal-Capture:", fehler);
+            console.error("Fehler bei der PayPal-Rückkehr:", fehler);
 
             submitButton.disabled = false;
             submitButton.textContent = "Zahlung erneut prüfen";
 
             alert(
                 fehler.message +
-                "\n\nIhr Warenkorb wurde vorsichtshalber nicht gelöscht. " +
-                "Bitte versuchen Sie es erneut oder wenden Sie sich an Blumenwelt."
+                "\n\nDie Bestellung bleibt gespeichert. Bitte versuchen Sie es erneut " +
+                "oder wenden Sie sich an ROSEN & BLÄTTER."
             );
         }
     }
