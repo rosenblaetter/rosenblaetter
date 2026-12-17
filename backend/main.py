@@ -1804,6 +1804,57 @@ def paypal_zahlung_abschliessen(
 
 
 # ========================================
+
+
+# ========================================
+# PAYPAL – RÜCKKEHR OHNE SESSION-ZUORDNUNG
+# ========================================
+
+@app.post("/paypal/rueckkehr")
+def paypal_rueckkehr_zuordnen(
+    token: str,
+    db: Session = Depends(get_db)
+):
+    """
+    Ordnet die PayPal-Rückkehr über die serverseitig gespeicherte
+    PayPal-Order-ID zu. Der Browser muss keine Bestellnummer
+    im sessionStorage behalten.
+    """
+    if not token or len(token) > 128:
+        raise HTTPException(
+            status_code=400,
+            detail="Ungültige PayPal-Bestellnummer."
+        )
+
+    bestellung = (
+        db.query(Bestellung)
+        .filter(Bestellung.paypal_order_id == token)
+        .first()
+    )
+
+    if not bestellung:
+        raise HTTPException(
+            status_code=404,
+            detail="Keine passende ROSEN-&-BLÄTTER-Bestellung zu dieser PayPal-Zahlung gefunden."
+        )
+
+    bestellnummer = bestellung.bestellnummer
+    betrag = str(bestellung.gesamtbetrag)
+
+    ergebnis = paypal_zahlung_abschliessen(
+        bestellnummer,
+        token,
+        db
+    )
+
+    return {
+        **ergebnis,
+        "bestellnummer": bestellnummer,
+        "betrag": ergebnis.get("betrag", betrag),
+        "zahlungsstatus": ergebnis.get("zahlungsstatus")
+    }
+
+
 # ADMIN: ALLE BESTELLUNGEN ANZEIGEN
 # ========================================
 
