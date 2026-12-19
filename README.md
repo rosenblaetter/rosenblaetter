@@ -92,6 +92,31 @@ Die Liste zeigt die wichtigsten Projektdateien. Bilddateien und weitere Dokument
 
 ---
 
+## 📸 Screenshots
+
+### Erfolgreiche Testbestellung
+![Erfolgreiche Testbestellung](screenshots/testbestellung_erfolgreich.png)
+
+### Produktverwaltung
+![Produktverwaltung](screenshots/produktverwaltung.png)
+
+### Meine Produkte
+![Meine Produkte](screenshots/produktverwaltung_meineProdukte.png)
+
+### Meine Bestellungen
+![Meine Bestellungen](screenshots/produktverwaltung_meineBestellungen.png)
+
+### Neues Produkt hinzufügen
+![Neues Produkt hinzufügen](screenshots/produktverwaltung_neues_produkt_hinzufuegen.png)
+
+### Kunden-Bestellbestätigung (E-Mail)
+![Kunden-Bestellbestätigung](screenshots/email_vielen_dank_fuer_deine_bestellung.png)
+
+### Admin-Benachrichtigung über eine bezahlte Bestellung (E-Mail)
+![Admin-Benachrichtigung](screenshots/email_neue_bezahlte_bestellung.png)
+
+---
+
 ## Lokal starten – Frontend
 
 ### 1. Repository klonen
