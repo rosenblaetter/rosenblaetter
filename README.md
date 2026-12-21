@@ -119,6 +119,12 @@ Die Liste zeigt die wichtigsten Projektdateien. Bilddateien und weitere Dokument
 ### Admin-Benachrichtigung über eine bezahlte Bestellung (E-Mail)
 ![Admin-Benachrichtigung](screenshots/email_neue_bezahlte_bestellung.png)
 
+### PayPal-Zahlung starten
+![PayPal-Zahlung starten](screenshots/mitPayPalZahlen.png)
+
+### PayPal-Checkout und Zahlungsbetrag
+![PayPal-Checkout und Zahlungsbetrag](screenshots/payPalCheckout.png)
+
 
 ---
 
