@@ -119,9 +119,16 @@ Die Liste zeigt die wichtigsten Projektdateien. Bilddateien und weitere Dokument
 
 ## 💻 Lokale Installation
 
-So startest du das Projekt auf deinem eigenen Rechner:
+So kannst du ROSEN & BLÄTTER auf deinem eigenen Rechner öffnen und testen.
 
-**1. Repository klonen:**
+### Voraussetzungen
+
+- [Git](https://git-scm.com/downloads)
+- [Python 3](https://www.python.org/downloads/) (für den lokalen Webserver)
+
+### 1. Repository klonen
+
+Öffne ein Terminal und führe diese Befehle aus:
 
 ```bash
 git clone https://github.com/rosenblaetter/rosenblaetter.git
@@ -130,22 +137,35 @@ cd rosenblaetter
 
 ### 2. Lokalen Webserver starten
 
-Im Projektordner:
+Starte den Webserver direkt im Projektordner:
 
 ```bash
 python -m http.server 5500
 ```
 
-Anschließend im Browser öffnen:
+Unter Windows kann alternativ `py -m http.server 5500` verwendet werden.
+
+### 3. Website im Browser öffnen
+
+Rufe diese Adresse auf:
 
 ```text
 http://localhost:5500
 ```
 
-Alternativ kann in Visual Studio Code die Erweiterung **Live Server** verwendet werden.
+Alternativ kannst du in Visual Studio Code die Erweiterung **Live Server** verwenden.
 
-> Hinweis: Das startet nur das Frontend. Die Website verwendet dabei weiterhin die konfigurierte API-Adresse auf Uberspace. Ein lokaler Python-Webserver startet nicht das FastAPI-Backend.
+### 4. Hinweis zum Backend
 
+Mit den obigen Schritten startest du nur das Frontend. Die Website verwendet weiterhin die konfigurierte API-Adresse auf Uberspace:
+
+```text
+https://casalivr.uber.space/blumenwelt-api
+```
+
+Das FastAPI-Backend wird separat betrieben. Für einen vollständigen lokalen Backend-Start müssen zuerst eine eigene MariaDB-/MySQL-Datenbank, die Datenbankverbindung und die benötigten Python-Abhängigkeiten eingerichtet werden. Eine fertige lokale Backend-Konfiguration und eine `requirements.txt` sind derzeit nicht im Repository enthalten.
+
+**Wichtig:** Zugangsdaten, API-Schlüssel und andere Geheimnisse dürfen nicht in das öffentliche GitHub-Repository hochgeladen werden.
 ---
 
 ## Backend und Hosting
