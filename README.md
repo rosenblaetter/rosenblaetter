@@ -117,9 +117,11 @@ Die Liste zeigt die wichtigsten Projektdateien. Bilddateien und weitere Dokument
 
 ---
 
-## Lokal starten – Frontend
+## 💻 Lokale Installation
 
-### 1. Repository klonen
+So startest du das Projekt auf deinem eigenen Rechner:
+
+**1. Repository klonen:**
 
 ```bash
 git clone https://github.com/rosenblaetter/rosenblaetter.git
