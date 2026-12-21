@@ -4,6 +4,10 @@
 
 Eine mehrseitige Blumen-Shop-Website mit Produktkatalog, Warenkorb, Checkout, Kundenbereich und separater Admin-Verwaltung. Das Frontend wird über GitHub Pages veröffentlicht; die Python-API läuft getrennt davon auf Uberspace.
 
+## Projektarbeit
+
+Das Projekt umfasst die Konzeption und Umsetzung einer mehrseitigen Shop-Oberfläche sowie die Anbindung an ein eigenes Python-/FastAPI-Backend. Dazu gehören unter anderem Produktdarstellung, Warenkorb, Bestellablauf, PayPal-Zahlung, E-Mail-Bestätigungen und die Admin-Verwaltung. Frontend und Backend wurden getrennt bereitgestellt und miteinander verbunden.
+
 - **Website:** https://rosenblaetter.github.io/rosenblaetter/
 - **Repository:** https://github.com/rosenblaetter/rosenblaetter
 - **API-Basisadresse:** https://casalivr.uber.space/blumenwelt-api
@@ -155,6 +159,12 @@ http://localhost:5500
 
 Alternativ kannst du in Visual Studio Code die Erweiterung **Live Server** verwenden.
 
+### Durchgeführter lokaler Frontend-Test
+
+Das Frontend wurde zusätzlich lokal unter `http://localhost:5500` gestartet und getestet. Dabei wurden Navigation, Produktanzeige, Warenkorb, der Bestellablauf mit PayPal, die Bestätigungs-E-Mail und die Anzeige der Bestellung im Admin-Bereich geprüft.
+
+**Einordnung:** Bei diesem Test lief nur das Frontend lokal auf dem Rechner. Die API, Datenbank und angebundenen Zahlungs- und E-Mail-Dienste wurden weiterhin über die konfigurierte Uberspace-Umgebung verwendet. Es war daher kein vollständiger lokaler Start des Backends.
+
 ### 4. Hinweis zum Backend
 
 Mit den obigen Schritten startest du nur das Frontend. Die Website verwendet weiterhin die konfigurierte API-Adresse auf Uberspace:
@@ -195,9 +205,9 @@ https://casalivr.uber.space/blumenwelt-api
 
 ## Hinweis zum Kundenkonto
 
-Die Kundenkonto-Dateien und die zugehörige Datenbankmigration sind im Repository vorhanden. Die Integrationsdokumentation im Ordner `backend/` weist ausdrücklich darauf hin, dass diese Erweiterung noch nicht auf Uberspace ausgerollt wurde und die Datenbankmigration noch nicht ausgeführt ist.
+Die Kundenkonto-Oberfläche und die zugehörigen Backend-Dateien einschließlich Datenbankmigration sind im Repository enthalten. **Die Kundenkonto-Backend-Erweiterung ist derzeit jedoch noch nicht produktiv aktiviert:** Sie wurde laut Integrationsdokumentation noch nicht auf Uberspace ausgerollt und die Datenbankmigration wurde dort noch nicht ausgeführt.
 
-Die Kundenkonto-Erweiterung daher nicht als produktiv freigeschaltet voraussetzen. Vor einer Live-Aktivierung sind ein geprüftes Datenbank-Backup, die vorgesehene additive Migration und vollständige Funktionstests erforderlich. Bestehende Gastbestellungen und die getrennte Admin-Authentifizierung müssen dabei erhalten bleiben.
+Das Kundenkonto darf deshalb nicht als bereits vollständig produktiv verfügbar dargestellt werden. Vor einer Live-Aktivierung sind ein geprüftes Datenbank-Backup, die vorgesehene additive Migration und vollständige Funktionstests erforderlich. Bestehende Gastbestellungen und die getrennte Admin-Authentifizierung müssen dabei erhalten bleiben.
 
 Weitere technische Informationen: [backend/KUNDENKONTO_INTEGRATION.md](backend/KUNDENKONTO_INTEGRATION.md).
 
