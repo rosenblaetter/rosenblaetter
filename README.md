@@ -101,6 +101,9 @@ Die Liste zeigt die wichtigsten Projektdateien. Bilddateien und weitere Dokument
 ### Erfolgreiche Testbestellung
 ![Erfolgreiche Testbestellung](screenshots/testbestellung_erfolgreich.png)
 
+### Swagger – Bestell-API
+![Swagger-Dokumentation der Bestell-API](screenshots/swagger-bestellung-api.png)
+
 ### Produktverwaltung
 ![Produktverwaltung](screenshots/produktverwaltung.png)
 
